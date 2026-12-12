@@ -1,0 +1,32 @@
+:root{--bg:#f1f6f5;--card:#fff;--tx:#14201e;--mu:#5f706d;--pr:#0f766e;--onpr:#fff;--ok:#16a34a;--bad:#dc2626;--bd:#d8e4e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1514;--card:#142120;--tx:#eaf4f2;--mu:#93a9a5;--bd:#253a38;--pr:#2dd4bf;--onpr:#04201c}}
+:root[data-theme="dark"]{--bg:#0d1514;--card:#142120;--tx:#eaf4f2;--mu:#93a9a5;--bd:#253a38;--pr:#2dd4bf;--onpr:#04201c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;min-height:40px;min-width:0}
+button{border:0;border-radius:9px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:var(--pr);color:var(--onpr);min-height:40px}
+button.g{background:transparent;color:var(--pr);border:1px solid var(--bd)}button.d{background:var(--bad);color:#fff}button.s{min-height:34px;padding:5px 9px;font-size:13px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.tabs button{background:var(--card);color:var(--tx);border:1px solid var(--bd);white-space:nowrap}.tabs button.on{background:var(--pr);color:var(--onpr);border-color:var(--pr)}
+.ln{display:grid;gap:5px;grid-template-columns:20px minmax(60px,1fr) minmax(70px,1.5fr) 46px 92px 76px;margin-bottom:5px;align-items:center}@media(max-width:599px){.ln{grid-template-columns:minmax(0,1fr) 42px 84px 68px}.ln .n,.ln .e,.ln.h{display:none}.ln .nm{grid-column:1/-1}}
+.ln input{padding:7px 8px;font-size:14px;min-height:38px}.ln .ac{display:flex;gap:3px}.ln .ac button{padding:0;width:36px;min-height:36px}
+.ln.h{font-size:11px;color:var(--mu);margin-bottom:2px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--bg);border:1px solid var(--bd)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mu{color:var(--mu)}.r{text-align:right}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}.item:last-child{border:0}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th.r,td.r{text-align:right}
+td input[type=checkbox]{width:22px;height:22px;min-height:22px}
+@media screen{tr.done td{opacity:.5}}
+.bar{height:10px;background:var(--pr);border-radius:6px}.err{color:var(--bad);font-size:13px;min-height:18px;margin:4px 0}.ov{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;overflow:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}.ov img{max-width:100%;border-radius:8px;display:block;margin:0 auto 12px;background:#fff}
+.qr{width:200px;max-width:100%;border-radius:10px;border:1px solid var(--bd);display:block}
+.sp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sum{background:var(--bg);border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+@media print{header,.tabs,.noprint{display:none!important}body{background:#fff;color:#000}.card{border:0}}
+.center{text-align:center}.cardl{max-width:380px;margin:8vh auto}
+.lk{background:none;border:0;color:var(--pr);padding:6px 4px;min-height:0;text-decoration:underline;font-weight:500}
+.chip{min-height:30px;padding:3px 10px;font-size:13px;border-radius:99px;background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:500}.chip.on{background:var(--pr);color:var(--onpr);border-color:var(--pr)}
+.sl{display:grid;gap:5px;grid-template-columns:minmax(0,1fr) 44px 92px 34px 34px;margin-bottom:5px;align-items:center}.sl input{padding:7px 8px;font-size:14px;min-height:38px}.sl button{padding:0;min-height:36px}
+.sl .chip{padding:0;min-height:36px;border-radius:9px}
