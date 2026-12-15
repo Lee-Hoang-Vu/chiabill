@@ -8,9 +8,8 @@ const path = require('path');
 const { Pool } = require('pg');
 
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
 const { DATABASE_URL, JWT_SECRET, ADMIN_USER = 'admin', ADMIN_PASS, ADMIN_EMAIL, NODE_ENV, PORT = 3000,
-  SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM,
+  MAIL_WEBHOOK_URL, MAIL_WEBHOOK_SECRET,
   GEMINI_API_KEY, GEMINI_MODEL, SCAN_DAILY_LIMIT } = process.env;
 if (!DATABASE_URL || !JWT_SECRET || JWT_SECRET.length < 32) {
   console.error('Cần DATABASE_URL và JWT_SECRET (>= 32 ký tự). Xem .env.example');
@@ -154,13 +153,20 @@ const okPass = p => typeof p === 'string' && p.length >= 6 && p.length <= 18;
 const okEmail = e => typeof e === 'string' && e.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const normEmail = e => String(e || '').trim().toLowerCase();
 
-const mailer = SMTP_HOST ? nodemailer.createTransport({
-  host: SMTP_HOST, port: +SMTP_PORT || 587, secure: +SMTP_PORT === 465,
-  auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined,
-}) : null;
+// Gửi email qua Google Apps Script Web App, không phụ thuộc SMTP outbound của Render.
 const sendMail = async (to, subject, text) => {
-  if (!mailer) { console.log(`[DEV] Chưa cấu hình SMTP – nội dung gửi tới ${to}: ${text}`); return; }
-  await mailer.sendMail({ from: MAIL_FROM || SMTP_USER, to, subject, text });
+  if (!MAIL_WEBHOOK_URL || !MAIL_WEBHOOK_SECRET) throw new Error('Thiếu MAIL_WEBHOOK_URL hoặc MAIL_WEBHOOK_SECRET trong biến môi trường.');
+  const response = await fetch(MAIL_WEBHOOK_URL, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ token: MAIL_WEBHOOK_SECRET, to, subject, text }),
+    redirect: 'follow', signal: AbortSignal.timeout(20000)
+  });
+  const responseText = await response.text();
+  let result;
+  try { result = JSON.parse(responseText); }
+  catch { throw new Error('Google Apps Script trả về phản hồi không hợp lệ (HTTP ' + response.status + '). Kiểm tra quyền truy cập Web App và URL /exec.'); }
+  if (!response.ok || !result.ok) throw new Error(result.error || ('Google Apps Script gửi email thất bại (HTTP ' + response.status + ').'));
+  console.info('[MAIL] Đã gửi email tới ' + to);
 };
 
 app.post('/api/register', loginLimit, wrap(async (req, res) => {
