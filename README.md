@@ -20,7 +20,23 @@ Bảng tự tạo khi chạy lần đầu. Tài khoản admin tạo từ `ADMIN_
 - **Đăng nhập:** có "Ghi nhớ đăng nhập" (cookie 30 ngày; không tick thì hết khi đóng trình duyệt).
 - **Quên mật khẩu:** nhập tên đăng nhập/email → nhận mã 6 ký tự qua email (hiệu lực 15 phút, nhập sai tối đa 5 lần, gửi lại tối thiểu 60 giây) → nhập đúng thì bắt đặt mật khẩu mới.
 - **Hồ sơ:** đổi email xác thực (cần nhập mật khẩu hiện tại) và đổi mật khẩu (mật khẩu cũ + mới). Đổi mật khẩu xong mọi phiên đăng nhập cũ bị đăng xuất và quay về trang đăng nhập.
-- **Gửi email:** cấu hình SMTP trong `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`). Ví dụ Gmail: bật xác minh 2 bước → tạo *App Password* → dùng làm `SMTP_PASS`. Chưa cấu hình SMTP thì mã chỉ in ra console server (chỉ để dev).
+- **Gửi email:** ChiaBill gọi Google Apps Script Web App qua HTTPS; Apps Script dùng `MailApp.sendEmail()` để gửi mail bằng tài khoản Google đã triển khai script. Cấu hình `MAIL_WEBHOOK_URL` và `MAIL_WEBHOOK_SECRET`. Không dùng SMTP nên tránh lỗi Render chặn kết nối SMTP outbound.
+
+### Thiết lập Google Apps Script gửi email
+1. Đăng nhập tài khoản Google sẽ dùng để gửi email, mở [Google Apps Script](https://script.google.com/) và tạo project mới.
+2. Sao chép nội dung file `google-apps-script/Code.gs` trong repository vào trình soạn thảo Apps Script.
+3. Mở **Project Settings → Script Properties → Add script property**:
+   - Property: `HOOK_SECRET`
+   - Value: tạo chuỗi bí mật ngẫu nhiên dài tối thiểu 32 ký tự. Dùng đúng chuỗi này làm `MAIL_WEBHOOK_SECRET` trong Render/local.
+4. Chọn **Deploy → New deployment → Web app**:
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+   - Deploy và chấp thuận quyền gửi email khi Google yêu cầu.
+5. Sao chép Web app URL có đuôi `/exec`, đặt làm `MAIL_WEBHOOK_URL` trong Render → Environment. Đặt thêm `MAIL_WEBHOOK_SECRET` bằng đúng giá trị `HOOK_SECRET`.
+6. Redeploy service trên Render. Để chạy local cũng gửi email thật, thêm hai biến trên vào file `.env`.
+7. Kiểm tra bằng chức năng **Quên mật khẩu**. Xem log Render nếu gửi thất bại; log sẽ ghi nguyên nhân từ Apps Script.
+
+**Lưu ý:** Web App phải được deploy với quyền truy cập **Anyone** vì Render không đăng nhập tài khoản Google. Endpoint được bảo vệ bằng `HOOK_SECRET`; không chia sẻ URL/secret công khai. Email gửi đi chịu hạn mức gửi mail của Google Apps Script.
 - Tài khoản tạo từ phiên bản trước chưa có email: đăng nhập, vào tab 👤 Hồ sơ để thêm email.
 
 ## Quét bill bằng AI (Gemini)
@@ -38,7 +54,7 @@ Bảng tự tạo khi chạy lần đầu. Tài khoản admin tạo từ `ADMIN_
 ## Deploy miễn phí (Render + Neon)
 1. Neon: tạo project → copy connection string (`...?sslmode=require`).
 2. Render: New → Web Service → chọn repo. Build: `npm install`, Start: `npm start`.
-3. Environment: `DATABASE_URL`, `JWT_SECRET` (chuỗi ngẫu nhiên ≥ 32 ký tự), `ADMIN_USER`, `ADMIN_PASS`, `ADMIN_EMAIL`, `NODE_ENV=production`, và các biến `SMTP_*` + `MAIL_FROM` để gửi email quên mật khẩu.
+3. Environment: `DATABASE_URL`, `JWT_SECRET` (chuỗi ngẫu nhiên ≥ 32 ký tự), `ADMIN_USER`, `ADMIN_PASS`, `ADMIN_EMAIL`, `NODE_ENV=production`, `MAIL_WEBHOOK_URL` và `MAIL_WEBHOOK_SECRET` để gửi email qua Google Apps Script.
 4. Health check path: `/healthz`.
 
 ## Bảo mật đã có
