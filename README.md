@@ -22,6 +22,8 @@ Bảng tự tạo khi chạy lần đầu. Tài khoản admin tạo từ `ADMIN_
 - **Hồ sơ:** đổi email xác thực (cần nhập mật khẩu hiện tại) và đổi mật khẩu (mật khẩu cũ + mới). Đổi mật khẩu xong mọi phiên đăng nhập cũ bị đăng xuất và quay về trang đăng nhập.
 - **Gửi email:** ChiaBill gọi Google Apps Script Web App qua HTTPS; Apps Script dùng `MailApp.sendEmail()` để gửi mail bằng tài khoản Google đã triển khai script. Cấu hình `MAIL_WEBHOOK_URL` và `MAIL_WEBHOOK_SECRET`. Không dùng SMTP nên tránh lỗi Render chặn kết nối SMTP outbound.
 
+- Tài khoản tạo từ phiên bản trước chưa có email: đăng nhập, vào tab 👤 Hồ sơ để thêm email.
+
 ### Thiết lập Google Apps Script gửi email
 1. Đăng nhập tài khoản Google sẽ dùng để gửi email, mở [Google Apps Script](https://script.google.com/) và tạo project mới.
 2. Sao chép nội dung file `google-apps-script/Code.gs` trong repository vào trình soạn thảo Apps Script.
@@ -37,7 +39,6 @@ Bảng tự tạo khi chạy lần đầu. Tài khoản admin tạo từ `ADMIN_
 7. Kiểm tra bằng chức năng **Quên mật khẩu**. Xem log Render nếu gửi thất bại; log sẽ ghi nguyên nhân từ Apps Script.
 
 **Lưu ý:** Web App phải được deploy với quyền truy cập **Anyone** vì Render không đăng nhập tài khoản Google. Endpoint được bảo vệ bằng `HOOK_SECRET`; không chia sẻ URL/secret công khai. Email gửi đi chịu hạn mức gửi mail của Google Apps Script.
-- Tài khoản tạo từ phiên bản trước chưa có email: đăng nhập, vào tab 👤 Hồ sơ để thêm email.
 
 ## Quét bill bằng AI (Gemini)
 - Tab **📷 Quét bill**: chọn số người → tải 1–4 ảnh bill (GrabFood/ShopeeFood...) → tải QR → **Đọc bill** → kiểm tra & gán món cho người → lưu → xuất ảnh bill.
