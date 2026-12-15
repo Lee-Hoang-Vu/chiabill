@@ -186,7 +186,7 @@ function scan1(){
   if(S.n<1||S.n>50)return er('Số người phải là số nguyên từ 1 đến 50');if(!S.imgs.length)return er('Hãy chọn ít nhất 1 ảnh bill');if(!S.qr)return er('Hãy tải ảnh QR chuyển khoản');
   S.busy=true;S.msg='';$('#rd').disabled=true;$('#rd').textContent='Đang đọc bill… (khoảng 10–20 giây)';
   try{const r=await api('/scan',{method:'POST',body:{images:S.imgs}});
-   S.items=r.items;S.fee=r.fee;S.disc=r.disc;S.shown=r.totalShown;S.quota=r.quota;S.names=Array.from({length:S.n},(_,i)=>'Người '+(i+1));S.who=[];syncWho();S.step=2}
+   S.verified=r.verified;S.items=r.items;S.fee=r.fee;S.disc=r.disc;S.shown=r.totalShown;S.quota=r.quota;S.names=Array.from({length:S.n},(_,i)=>'Người '+(i+1));S.who=[];syncWho();S.step=2}
   catch(e){if(e.status==401){me=null;S.busy=false;return render()}S.msg=e.message;S.quota=null}
   S.busy=false;render()};
 }
@@ -199,7 +199,7 @@ function scan2(){
  <h2 style="margin-top:14px">Gán món cho người</h2><p class="mu" style="margin:0 0 6px;font-size:13px">Chạm tên để chọn/bỏ. Chọn nhiều người = chia đều món đó cho những người đó. Món thêm/topping (cơm thêm, ốp la…): bấm ↳ ở danh sách món để gắn vào món phía trên, tính cho cùng một người.</p><div id="un"></div>
  <h2 style="margin-top:14px">Kết quả</h2><div id="rs"></div><div class="err" id="er"></div><button id="sv2">${S.editId?'Lưu thay đổi':'Lưu & tạo ảnh bill'}</button></div>`;
  const paintIts=()=>{$('#its').innerHTML=S.items.map((x,k)=>`<div class="sl"><input data-k="${k}" data-f="name" value="${esc(x.name)}"><input data-k="${k}" data-f="qty" inputmode="numeric" maxlength="2" value="${x.qty}"><input data-k="${k}" data-f="total" inputmode="numeric" maxlength="11" value="${fin(x.total)}"><button class="chip ${x.att&&k>0?'on':''}" data-at="${k}" title="Món thêm/topping: gắn vào món phía trên" ${k?'':'disabled'}>↳</button><button class="g" data-dx="${k}" title="Xoá">🗑</button></div>`).join('')};
- const paintCk=()=>{const sum=S.items.reduce((a,x)=>a+x.total,0),t=sum+S.fee-S.disc;$('#ck').innerHTML=S.shown==null?`<p class="mu">Không thấy dòng “Tổng cộng” trong ảnh. Tổng tính được: <b>${fmt(t)}</b>, hãy tự đối chiếu với bill.</p>`:t===S.shown?`<p class="ok">✓ Khớp tổng bill: ${fmt(t)}</p>`:`<p class="bad">⚠ Tổng tính được ${fmt(t)} khác tổng trên ảnh ${fmt(S.shown)} (lệch ${fmt(t-S.shown)}). Kiểm tra lại món, phí, giảm giá.</p>`};
+ const paintCk=()=>{const sum=S.items.reduce((a,x)=>a+x.total,0),t=sum+S.fee-S.disc;$('#ck').innerHTML=S.shown==null?`<p class="mu">Không thấy dòng “Tổng cộng” trong ảnh. Tổng tính được: <b>${fmt(t)}</b>, hãy tự đối chiếu với bill.</p>`:t===S.shown?`<p class="ok">✓ Khớp tổng bill: ${fmt(t)}</p>`:`<p class="bad">⚠ Tổng tính được ${fmt(t)} khác tổng trên ảnh ${fmt(S.shown)} (lệch ${fmt(t-S.shown)}). ${S.verified===false?'AI đã thử đọc lại nhưng vẫn lệch (hoặc model kiểm tra đã hết lượt hôm nay). ':''}Hãy đối chiếu với ảnh bill và sửa món, phí, giảm giá cho khớp.</p>`};
  const paintUn=()=>{$('#un').innerHTML=S.units.map((u,i)=>u.att?`<div class="item" style="padding:4px 0 4px 14px"><span class="mu">↳ ${esc(u.name)} · ${fmt(u.price)} (kèm món trên)</span></div>`:`<div class="item" style="flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(u.name)}</b> <span class="mu">${fmt(u.price)}</span></div><div class="sp">${S.names.map((nm,p)=>`<button class="chip ${u.who.includes(p)?'on':''}" data-u="${i}" data-p="${p}">${esc(nm||('Người '+(p+1)))}</button>`).join('')}</div></div>`).join('')};
  const paintRs=()=>{const rows=buildRows();if(!rows.length){$('#rs').innerHTML='<p class="bad">Chưa gán món cho ai.</p>';return}
   const b={ship:S.fee,disc:S.disc,rows},c=calc(b),none=S.names.filter((_,p)=>!S.units.some(u=>u.who.includes(p)));
@@ -216,12 +216,15 @@ function scan2(){
  $('#bk2').onclick=()=>{if(S.editId){SC=null;tab='hist';render();return}S.step=1;S.quota=null;render()};
  if(S.editId){$('#et').onchange=e=>{S.type=e.target.value};$('#en').oninput=e=>{e.target.value=cleanTxt(e.target.value);S.name=e.target.value};
   $('#eq').onchange=e=>{const f=e.target.files[0];if(!f)return;readImg(f,safe(async u=>{await api('/me/qr',{method:'PUT',body:{qr:u}});me.qr=u;S.qr=u;render()}))}}
- $('#sv2').onclick=safe(async()=>{const rows=buildRows(),er=t=>{$('#er').textContent=t};
+ const doSave=safe(async()=>{const rows=buildRows(),er=t=>{$('#er').textContent=t};
   if(!rows.length)return er('Chưa gán món cho ai');if(S.items.some(x=>!x.name.trim()))return er('Có món chưa có tên');
   const body={type:S.type,name:S.name||('Đơn '+S.type),ship:S.fee,disc:S.disc,qr:S.qr||'',rows:rows.map((r,i)=>({name:cleanTxt(r.name).slice(0,40).trim()||('Người '+(i+1)),items:r.items.map(x=>({item:cleanTxt(x.item),qty:x.qty,price:x.price}))})),
    scan:{items:S.items.map(x=>({name:x.name,qty:x.qty,total:x.total,att:!!x.att})),names:S.names.slice(),who:S.who,shown:S.shown??null}};
   let b;try{if(S.editId){body.paid=body.rows.map(r=>!!(S.paidByName||{})[r.name]);b=await api('/bills/'+S.editId,{method:'PUT',body});tab='hist'}else b=await api('/bills',{method:'POST',body})}catch(x){if(x.status==401)throw x;return er(x.message)}
   SC=null;PPL=null;detail=b;openId=b.id;render()});
+ $('#sv2').onclick=()=>{const t=S.items.reduce((a,x)=>a+x.total,0)+S.fee-S.disc;
+  if(S.shown!=null&&t!==S.shown)askC('⚠ Tổng chưa khớp bill','Tổng tính được '+fmt(t)+' khác tổng trên ảnh '+fmt(S.shown)+' (lệch '+fmt(Math.abs(t-S.shown))+'). Hãy sửa lại cho khớp, hoặc chọn “Vẫn lưu” nếu bạn đã tự kiểm tra.','Vẫn lưu',doSave);
+  else doSave()};
 }
 
 async function vNew(){

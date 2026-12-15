@@ -45,7 +45,7 @@ Bảng tự tạo khi chạy lần đầu. Tài khoản admin tạo từ `ADMIN_
 - Mỗi lần bấm "Đọc bill" là **1 lượt** (gửi tối đa 4 ảnh vẫn tính 1 lượt). Mặc định **5 lượt/ngày/tài khoản** (đổi bằng `SCAN_DAILY_LIMIT`), tính theo giờ Việt Nam, admin không giới hạn. Lần quét lỗi không bị trừ lượt.
 - Server tự kiểm tra `tổng món + phí − giảm = tổng cộng` trên ảnh và báo lệch.
 - Ảnh gốc **không được lưu**, chỉ gửi tới Gemini để đọc. Nên che địa chỉ/số điện thoại khi chụp.
-- Cấu hình: `GEMINI_API_KEY` (lấy ở Google AI Studio), `GEMINI_MODEL` (mặc định `gemini-3.8-flash`; nếu log báo lỗi 404 thì đổi sang tên model hiện hành trong AI Studio).
+- Cấu hình: `GEMINI_API_KEY` (lấy ở Google AI Studio), `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`; nếu log báo lỗi 404 thì đổi sang tên model hiện hành trong AI Studio).
 
 ## Phân quyền
 - **User:** chỉ thấy/sửa/xoá/hoàn tất bill của mình.

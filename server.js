@@ -355,8 +355,8 @@ app.put('/api/bills/:id/paid', auth, wrap(async (req, res) => {
 
 // ================= Quét bill bằng AI (Gemini) =================
 const SCAN_LIMIT = Math.max(1, parseInt(SCAN_DAILY_LIMIT) || 5);
-const MODEL = GEMINI_MODEL || 'gemini-3.8-flash';
-const FALLBACK_MODEL = (process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.6-flash').trim();
+const MODEL = GEMINI_MODEL || 'gemini-3.5-flash-lite';
+
 const GEMINI_BASE = process.env.GEMINI_BASE || 'https://generativelanguage.googleapis.com';
 const DAY = "(now() at time zone 'Asia/Ho_Chi_Minh')::date"; // ngày tính theo giờ Việt Nam
 const scanIpLimit = mkLimit(40, 'Quét quá nhiều lần, vui lòng thử lại sau');
@@ -381,27 +381,85 @@ const SCAN_SCHEMA = {
   required: ['items', 'fee_lines', 'discount_lines'],
 };
 
-async function callGemini(parts) {
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 50000);
+// GEMINI_FALLBACK_MODEL có thể là 1 hoặc nhiều model, cách nhau bằng dấu phẩy (thử lần lượt từ trái sang phải)
+const FALLBACK_MODELS = (process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.6-flash').split(',').map(x => x.trim()).filter(Boolean);
+// Thang kiểm tra: khi kết quả lệch tổng bill, lần lượt đưa cho các model này đọc lại (rẻ trước, mạnh sau)
+const VERIFY_MODELS = (process.env.GEMINI_VERIFY_MODELS || process.env.GEMINI_STRONG_MODEL || '').split(',').map(x => x.trim()).filter(Boolean);
+// Độ lệch giữa tổng tính được và dòng "Tổng cộng" trên ảnh (null = ảnh không có dòng tổng nên không kiểm tra được)
+const diffOf = o => o.totalShown == null ? null : Math.abs(o.items.reduce((a, x) => a + x.total, 0) + o.fee - o.disc - o.totalShown);
+const mkHint = (o, d) => `LƯU Ý: lần đọc trước cho tổng tính được ${o.items.reduce((a, x) => a + x.total, 0) + o.fee - o.disc}đ nhưng ảnh ghi tổng cộng ${o.totalShown}đ (lệch ${d}đ). Có thể đã bỏ sót món, bỏ sót dòng phí/giảm giá, hoặc đọc sai số. Hãy đọc lại thật kỹ từng dòng, liệt kê đủ từng dòng phí và từng dòng giảm giá.`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function callGeminiOnce(model, parts, hint) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
   try {
-    const r = await fetch(`${GEMINI_BASE}/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
+    const r = await fetch(`${GEMINI_BASE}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
       body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: SCAN_PROMPT }, ...parts] }],
+        contents: [{ role: 'user', parts: [{ text: SCAN_PROMPT }, ...(hint ? [{ text: hint }] : []), ...parts] }],
         generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: SCAN_SCHEMA },
       }),
     });
     if (!r.ok) {
-      console.error('Gemini HTTP', r.status, (await r.text()).slice(0, 300));
+      console.error(`Gemini HTTP ${r.status} (model ${model})`, (await r.text()).slice(0, 300));
       const e = new Error('gemini ' + r.status);
+      e.upstream = r.status;
       e.status = r.status === 429 ? 429 : 502;
-      e.userMsg = r.status === 429 ? 'Dịch vụ AI đang quá tải hoặc hết hạn mức, vui lòng thử lại sau' : 'Không đọc được bill, vui lòng thử lại';
+      e.userMsg = r.status === 429 ? 'Hạn mức AI dùng chung của hôm nay đã hết, vui lòng thử lại sau hoặc dùng tab Nhập tay'
+        : r.status >= 500 ? 'Dịch vụ AI đang quá tải, vui lòng thử lại sau vài phút'
+        : 'Không đọc được bill, vui lòng thử lại';
       throw e;
     }
     const j = await r.json();
     return JSON.parse((j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''));
+  } catch (e) {
+    if (e.name === 'AbortError') { e.upstream = 503; e.status = 502; e.userMsg = 'Dịch vụ AI phản hồi quá chậm, vui lòng thử lại'; }
+    throw e;
   } finally { clearTimeout(t); }
+}
+
+// Lỗi tạm thời (503 quá tải, 500, quá chậm) → thử lại 1 lần rồi chuyển sang model dự phòng.
+// 404 (sai tên model) hoặc 429 (hết hạn mức của model đó) → chuyển ngay sang model kế tiếp. 400/401/403 (sai khoá, sai yêu cầu) → báo lỗi ngay.
+async function callGemini(parts) {
+  const models = [...new Set([MODEL, ...FALLBACK_MODELS].filter(Boolean))], t0 = Date.now();
+  let last;
+  for (const m of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (Date.now() - t0 > 40000) throw last || new Error('timeout');
+      try { return { data: await callGeminiOnce(m, parts), model: m }; }
+      catch (e) {
+        last = e;
+        if (e.upstream === 404 || e.upstream === 429) break; // sai tên model / hết hạn mức của model này → sang model kế tiếp ngay
+        if (![429, 500, 502, 503, 504].includes(e.upstream)) throw e;
+        if (attempt === 0) await sleep(1500);
+      }
+    }
+    if (m !== models[models.length - 1]) console.warn(`Model ${m} lỗi, thử model dự phòng`);
+  }
+  throw last;
+}
+
+// Quét bằng model chính; nếu lệch tổng thì lần lượt nhờ các model kiểm tra đọc lại, giữ kết quả gần khớp nhất.
+// Model kiểm tra hết lượt/lỗi thì bỏ qua và thử model kế tiếp; hết thang vẫn lệch thì trả kết quả tốt nhất kèm verified=false.
+async function scanWithVerify(parts) {
+  const t0 = Date.now();
+  const first = await callGemini(parts); // { data, model }: model nào đã đọc được lần đầu
+  let best = normScan(first.data);
+  if (!best.items.length) return { out: best, verified: null };
+  let d = diffOf(best);
+  const used = new Set([first.model]); // không gọi lại model vừa đọc (tiết kiệm lượt)
+  for (const m of VERIFY_MODELS) {
+    if (d === null || d === 0 || Date.now() - t0 > 45000) break;
+    if (used.has(m)) continue;
+    used.add(m);
+    try {
+      const o = normScan(await callGeminiOnce(m, parts, mkHint(best, d)));
+      const d2 = o.items.length ? diffOf(o) : null;
+      if (d2 !== null && d2 < d) { best = o; d = d2; }
+    } catch (e) { console.warn(`Model kiểm tra ${m} không dùng được (${e.message}), thử model kế tiếp`); }
+  }
+  return { out: best, verified: d === null ? null : d === 0 };
 }
 
 const toInt = (v, min, max) => { if (v === null || v === undefined || v === '') return null; const n = Math.round(Number(v)); return Number.isFinite(n) && n >= min && n <= max ? n : null; };
@@ -456,7 +514,7 @@ app.post('/api/scan', auth, scanIpLimit, wrap(async (req, res) => {
   const release = () => reserved
     ? pool.query(`update scan_usage set count=greatest(count-1,0) where user_id=$1 and day=${DAY}`, [req.user.id]).catch(() => {}) : null;
   try {
-    const out = normScan(await callGemini(parts));
+    const { out, verified } = await scanWithVerify(parts);
     if (!out.items.length) {
       await release();
       return res.status(422).json({ error: 'Không tìm thấy món nào trong ảnh. Hãy chụp rõ phần "Tóm tắt đơn hàng".' });
