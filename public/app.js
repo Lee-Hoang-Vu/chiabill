@@ -24,32 +24,331 @@ const readImg=(f,cb)=>{const r=new FileReader();r.onload=()=>{const im=new Image
 
 
 function askC(t,m,ok,fn){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="card"><h2>${esc(t)}</h2><p>${esc(m)}</p><div class="sp"><button class="${ok=='Xoá'?'d':''}" id="y">${esc(ok)}</button><button class="g" id="n">Huỷ</button></div></div>`;document.body.appendChild(o);o.querySelector('#n').onclick=()=>o.remove();o.querySelector('#y').onclick=()=>{o.remove();fn()}}
-function billImg(b,c,qr,own){
- if(qr&&!billImg.im){const m=new Image();m.onload=()=>{billImg.im=m;billImg(b,c,qr,own);billImg.im=null};m.onerror=()=>{billImg.im=null};m.src=qr;return}
- const im=billImg.im;let qw=0,qh=0;if(im){const s=Math.min(600/im.width,640/im.height,1.5);qw=im.width*s;qh=im.height*s}
- const W=760,P=24,F='"Segoe UI",Roboto,Arial,sans-serif',cv=document.createElement('canvas'),x=cv.getContext('2d');
- const wrap=(t,w,font)=>{x.font=font;const out=[];let cur='';t.split(/\s+/).forEach(wd=>{const nx=cur?cur+' '+wd:wd;if(x.measureText(nx).width>w&&cur){out.push(cur);cur=wd}else cur=nx});if(cur)out.push(cur);return out.length?out:['']};
- const rows=b.rows.map(r=>{const it=wrap(r.items.map(y=>(y.item||'Món')+' ×'+(parseInt(y.qty)||0)+' '+fmt(ln(y))).join(', '),190,'14px '+F),nm=wrap(r.name,116,'bold 14px '+F),n=Math.max(it.length,nm.length);return {it,nm,h:n*20+14}});
- const hdr=118,th=34,foot=44,H=hdr+th+rows.reduce((s,r)=>s+r.h,0)+foot+(im?qh+70:30);
- cv.width=W*2;cv.height=H*2;x.scale(2,2);
- x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#2b44d6';x.fillRect(0,0,W,hdr);
- x.fillStyle='#fff';x.font='bold 24px '+F;x.fillText(b.name,P,40);x.font='14px '+F;
- x.fillText(b.type+' · '+b.rows.length+' người · Phí/ship '+fmt(b.ship)+' · Giảm giá '+fmt(b.disc),P,64);x.fillText('Người tạo: '+own,P,86);x.fillText('Tạo lúc: '+new Date(b.date).toLocaleString('vi-VN'),P,106);
- let y=hdr;x.fillStyle='#e9edfd';x.fillRect(0,y,W,th);x.fillStyle='#0f172a';x.font='bold 13px '+F;x.fillText('Người',P,y+22);x.fillText('Món',150,y+22);
- x.textAlign='right';[[450,'Tiền món'],[540,'+ Phí'],[630,'− Giảm'],[W-P,'Phải trả']].forEach(([px,t])=>x.fillText(t,px,y+22));x.textAlign='left';y+=th;
- rows.forEach((r,i)=>{if(i%2){x.fillStyle='#f7f8fb';x.fillRect(0,y,W,r.h)}
-  x.fillStyle='#0f172a';x.font='bold 14px '+F;r.nm.forEach((l,k)=>x.fillText(l,P,y+22+k*20));
-  x.font='14px '+F;x.fillStyle='#475569';r.it.forEach((l,k)=>x.fillText(l,150,y+22+k*20));
-  const q=c[_i(r,rows)];x.fillStyle='#0f172a';x.textAlign='right';[[450,q.sub],[540,q.sh],[630,q.ds]].forEach(([px,v])=>x.fillText(fmt(v),px,y+22));
-  x.font='bold 15px '+F;x.fillStyle=q.pay<0?'#dc2626':'#2b44d6';x.fillText(fmt(q.pay),W-P,y+22);x.textAlign='left';
-  x.fillStyle='#dcdfe5';x.fillRect(0,y+r.h-1,W,1);y+=r.h});
- x.fillStyle='#2b44d6';x.fillRect(0,y,W,foot);x.fillStyle='#fff';x.font='bold 16px '+F;x.fillText('TỔNG CỘNG',P,y+28);x.textAlign='right';x.fillText(fmt(total(b)),W-P,y+28);x.textAlign='left';y+=foot;
- const done=()=>{const u=cv.toDataURL('image/png'),o=document.createElement('div');o.className='ov';
-  o.innerHTML=`<img src="${u}" alt="Bill"><div class="sp" style="justify-content:center"><button id="ic">Sao chép ảnh</button><button class="g" id="ix">Đóng</button></div><p style="color:#fff;text-align:center;font-size:13px">Hoặc nhấn giữ (điện thoại) / chuột phải (máy tính) vào ảnh để Copy hoặc Lưu ảnh.</p>`;
-  document.body.appendChild(o);$('#ix').onclick=()=>o.remove();
-  $('#ic').onclick=()=>{cv.toBlob(bl=>{try{navigator.clipboard.write([new ClipboardItem({'image/png':bl})]).then(()=>$('#ic').textContent='Đã sao chép ảnh',()=>$('#ic').textContent='Không copy được – nhấn giữ ảnh')}catch(e){$('#ic').textContent='Không copy được – nhấn giữ ảnh'}})}};
- if(im){x.fillStyle='#0f172a';x.font='bold 15px '+F;x.textAlign='center';x.fillText('Quét QR để thanh toán phần của bạn',W/2,y+30);x.drawImage(im,(W-qw)/2,y+42,qw,qh);x.textAlign='left'}done();
+
+function billImg(b, c, qr, own) {
+  const W = 390;
+  const SCALE = 2;
+  const P = 20;
+  const FONT = '14px "Courier New", monospace';
+  const BOLD = 'bold 14px "Courier New", monospace';
+  const SMALL = '12px "Courier New", monospace';
+  const TITLE = 'bold 17px "Courier New", monospace';
+
+  const cv = document.createElement('canvas');
+  const x = cv.getContext('2d');
+
+const paper = '#faf9f5';
+const ink = '#111111';
+const muted = '#32312e';
+const line = '#252423';
+
+  const fmtMoney = v => fmt(Math.round(v || 0));
+
+  // Chờ tải QR trước khi dựng ảnh
+  const render = im => {
+    const wrap = (text, maxWidth, font) => {
+      x.font = font;
+      const words = String(text || '').split(/\s+/);
+      const result = [];
+      let current = '';
+
+      for (const word of words) {
+        const next = current ? current + ' ' + word : word;
+
+        if (current && x.measureText(next).width > maxWidth) {
+          result.push(current);
+          current = word;
+        } else {
+          current = next;
+        }
+      }
+
+      if (current) result.push(current);
+      return result.length ? result : [''];
+    };
+
+    // Chuẩn bị nội dung từng người
+    const people = b.rows.map((r, i) => {
+      const items = [];
+
+      r.items.forEach(item => {
+        const qty = parseInt(item.qty) || 0;
+        const price = ln(item);
+        const name = item.item || 'Món';
+
+        const lines = wrap(
+          `${name} × ${qty}  ${fmtMoney(price)}`,
+          W - P * 2 - 24,
+          FONT
+        );
+
+        lines.forEach((line, index) => {
+          items.push({
+            text: line,
+            indent: index === 0 ? 0 : 12
+          });
+        });
+      });
+
+      const breakdown = wrap(
+        `Tiền món ${fmtMoney(c[i].sub)} · Ship ${fmtMoney(c[i].sh)} · Giảm ${fmtMoney(c[i].ds)}`,
+        W - P * 2 - 24,
+        SMALL
+      );
+
+      return {
+        name: wrap(r.name || `Người ${i + 1}`, 210, BOLD),
+        pay: c[i].pay,
+        items,
+        breakdown
+      };
+    });
+
+    // Tính chiều cao ảnh theo lượng nội dung
+    let H = 82;
+
+    people.forEach(p => {
+      H += p.name.length * 19;
+      H += p.items.length * 19;
+      H += p.breakdown.length * 17;
+      H += 17;
+    });
+
+    H += 125;
+
+    let qrW = 0;
+    let qrH = 0;
+
+    if (im) {
+      const ratio = Math.min(145 / im.width, 175 / im.height, 1);
+      qrW = im.width * ratio;
+      qrH = im.height * ratio;
+      H += qrH + 55;
+    }
+
+    H += 16;
+
+    cv.width = W * SCALE;
+    cv.height = H * SCALE;
+    x.scale(SCALE, SCALE);
+
+    // Nền và giấy
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, W, H);
+
+    x.fillStyle = paper;
+    x.fillRect(0, 0, W, H);
+
+    const center = W / 2;
+    let y = 29;
+
+    // Tiêu đề
+    x.fillStyle = ink;
+    x.font = TITLE;
+    x.textAlign = 'center';
+    x.fillText(b.name || 'Bill thanh toán', center, y);
+
+    y += 20;
+
+    // Thời gian và người tạo
+    x.fillStyle = muted;
+    x.font = FONT;
+    const dateText = new Date(b.date).toLocaleString('vi-VN');
+    x.fillText(`${dateText}, ${own || ''}`, center, y);
+
+    y += 20;
+
+    // Đường phân cách
+    const separator = () => {
+      x.save();
+      x.strokeStyle = line;
+      x.lineWidth = 0.8;
+      x.setLineDash([2, 3]);
+      x.beginPath();
+      x.moveTo(P, y);
+      x.lineTo(W - P, y);
+      x.stroke();
+      x.restore();
+      y += 17;
+    };
+
+    separator();
+
+    // Danh sách từng người
+    people.forEach((p, i) => {
+      x.textAlign = 'left';
+      x.fillStyle = ink;
+      x.font = BOLD;
+
+      p.name.forEach((line, k) => {
+        x.fillText(line, P, y);
+        y += 19;
+      });
+
+      // Số tiền người đó phải trả
+      x.textAlign = 'right';
+      x.font = BOLD;
+      x.fillText(fmtMoney(p.pay), W - P, y - 19);
+
+      // Danh sách món và số lượng
+      x.textAlign = 'left';
+      x.fillStyle = muted;
+      x.font = FONT;
+
+      p.items.forEach(item => {
+        x.fillText(item.text, P + 20 + item.indent, y);
+        y += 19;
+      });
+
+      // Chi tiết tiền món, ship và giảm giá của người đó
+      x.fillStyle = muted;
+      x.font = SMALL;
+
+      p.breakdown.forEach(line => {
+        x.fillText(line, P + 20, y);
+        y += 17;
+      });
+
+      y += 5;
+    });
+
+    separator();
+
+    // Phí giao hàng và giảm giá
+    const summaryLine = (label, value, negative = false) => {
+      x.font = FONT;
+      x.fillStyle = ink;
+      x.textAlign = 'left';
+      x.fillText(label, P, y);
+
+      x.textAlign = 'right';
+      x.fillText(
+        `${negative ? '−' : ''}${fmtMoney(value)}`,
+        W - P,
+        y
+      );
+
+      y += 23;
+    };
+
+    summaryLine('Phí giao hàng, dịch vụ', b.ship);
+    summaryLine('Giảm giá (chia đều)', b.disc, true);
+
+    separator();
+
+    // Tổng tiền
+    x.fillStyle = ink;
+    x.font = 'bold 17px "Courier New", monospace';
+    x.textAlign = 'left';
+    x.fillText('Tổng', P, y);
+
+    x.textAlign = 'right';
+    x.fillText(fmtMoney(total(b)), W - P, y);
+
+    y += 24;
+
+    // QR thanh toán
+    if (im) {
+      y += 5;
+
+      x.drawImage(
+        im,
+        (W - qrW) / 2,
+        y,
+        qrW,
+        qrH
+      );
+
+      y += qrH + 12;
+
+      x.font = FONT;
+      x.fillStyle = muted;
+      x.textAlign = 'center';
+      x.fillText('Quét mã để chuyển khoản', center, y);
+
+      y += 20;
+    }
+
+    // Mép giấy răng cưa
+    x.fillStyle = '#fff';
+
+    for (let px = 0; px < W; px += 12) {
+      x.beginPath();
+      x.moveTo(px, H - 9);
+      x.lineTo(px + 6, H);
+      x.lineTo(px + 12, H - 9);
+      x.closePath();
+      x.fill();
+    }
+
+    // Hiển thị ảnh và chức năng sao chép
+    const url = cv.toDataURL('image/png');
+const o = document.createElement('div');
+o.className = 'ov';
+
+o.innerHTML = `
+  <img
+    src="${url}"
+    alt="Bill"
+    style="
+      width:auto;
+      height:auto;
+      max-width:calc(100vw - 32px);
+      max-height:calc(100dvh - 145px);
+      object-fit:contain;
+      border-radius:3px;
+      margin:0 auto 12px;
+    "
+  >
+
+  <div class="sp" style="justify-content:center">
+    <button id="ic">Sao chép ảnh</button>
+  </div>
+
+  <p style="color:#fff;text-align:center;font-size:13px">
+    Hoặc nhấn giữ ảnh (điện thoại) / chuột phải (máy tính)
+    để lưu ảnh.
+  </p>
+`;
+
+document.body.appendChild(o);
+
+// Bấm bên ngoài ảnh và nút sao chép để đóng
+o.addEventListener('click', e => {
+  if (e.target === o) {
+    o.remove();
+  }
+});
+
+// Sao chép ảnh với độ phân giải gốc
+o.querySelector('#ic').onclick = () => {
+  cv.toBlob(async blob => {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'image/png': blob })
+      ]);
+
+      o.querySelector('#ic').textContent = 'Đã sao chép ảnh';
+    } catch (e) {
+      o.querySelector('#ic').textContent =
+        'Không copy được – nhấn giữ ảnh';
+    }
+  }, 'image/png');
+  };
+  };
+
+  if (!qr) {
+    render(null);
+    return;
+  }
+
+  const im = new Image();
+
+  im.onload = () => render(im);
+  im.onerror = () => render(null);
+  im.src = qr;
 }
+
 function _i(r,rows){return rows.indexOf(r)}
 
 /* ===== API & trạng thái ===== */
@@ -59,7 +358,7 @@ const AVC=[['#dbe4ff','#1c3aa9'],['#d9f0e3','#12683f'],['#fde5d2','#8a4210'],['#
 const av=(i,t)=>`<span class="av" style="background:${AVC[i%6][0]};color:${AVC[i%6][1]}">${t||i+1}</span>`;
 const logo=(z=26,inv)=>`<svg width="${z}" height="${z}" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="6" fill="${inv?'var(--on)':'var(--ac)'}"/><path d="M13 6v14" stroke="${inv?'var(--ac)':'var(--on)'}" stroke-width="2" stroke-dasharray="2.4 2"/><path d="M7.5 10.5h3M7.5 14h3M15.5 10.5h3M15.5 14h3" stroke="${inv?'var(--ac)':'var(--on)'}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const WM='<svg class="wm" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="24" height="24" rx="6"/><path d="M13 3v20" stroke-dasharray="2.4 2"/><path d="M6.5 9.5h4M6.5 13.5h4M15.5 9.5h4M15.5 13.5h4" stroke-linecap="round"/></svg>';
-const FT='<footer class="ft">Copyright by Vulh11111</footer>';
+const FT='<footer class="ft">©Copyright by Vulh</footer>';
 const hd=(t,r='')=>`<div class="hd"><h1>${t}</h1>${r}</div>`;
 const stepsH=n=>`<div class="steps"><span class="${n==1?'on':''}"><i>1</i>Tải ảnh</span><span class="${n==2?'on':''}"><i>2</i>Kiểm tra và gán món</span><span><i>3</i>Hoàn tất</span></div>`;
 const rcpt=(title,sub,ps,fee,disc,tot,qr)=>`<div class="rc"><h3>${esc(title)}</h3><div class="c">${esc(sub)}</div><hr>${ps.map((p,i)=>`<div class="r2"><span>${i+1}. ${esc(p.n)}</span><b>${fmt(p.p)}</b></div><div class="m">${esc(p.it)}</div>`).join('')}<hr><div class="r2"><span>Phí giao hàng, dịch vụ</span><b>${fmt(fee)}</b></div><div class="r2"><span>Giảm giá (chia đều)</span><b>−${fmt(disc)}</b></div><hr><div class="r2 t"><span>Tổng</span><b>${fmt(tot)}</b></div>${qr?`<img class="rq" src="${qr}" alt="QR thanh toán"><div class="c">Quét mã để chuyển khoản</div>`:''}</div>`;
