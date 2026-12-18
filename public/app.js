@@ -23,7 +23,7 @@ const total=b=>calc(b).reduce((s,x)=>s+x.pay,0);
 const readImg=(f,cb)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)};
 
 
-function askC(t,m,ok,fn){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="card" style="max-width:420px;margin:12vh auto"><h2>${esc(t)}</h2><p>${esc(m)}</p><div class="sp"><button class="${ok=='Xoá'?'d':''}" id="y">${esc(ok)}</button><button class="g" id="n">Huỷ</button></div></div>`;document.body.appendChild(o);o.querySelector('#n').onclick=()=>o.remove();o.querySelector('#y').onclick=()=>{o.remove();fn()}}
+function askC(t,m,ok,fn){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="card"><h2>${esc(t)}</h2><p>${esc(m)}</p><div class="sp"><button class="${ok=='Xoá'?'d':''}" id="y">${esc(ok)}</button><button class="g" id="n">Huỷ</button></div></div>`;document.body.appendChild(o);o.querySelector('#n').onclick=()=>o.remove();o.querySelector('#y').onclick=()=>{o.remove();fn()}}
 function billImg(b,c,qr,own){
  if(qr&&!billImg.im){const m=new Image();m.onload=()=>{billImg.im=m;billImg(b,c,qr,own);billImg.im=null};m.onerror=()=>{billImg.im=null};m.src=qr;return}
  const im=billImg.im;let qw=0,qh=0;if(im){const s=Math.min(600/im.width,640/im.height,1.5);qw=im.width*s;qh=im.height*s}
@@ -32,27 +32,37 @@ function billImg(b,c,qr,own){
  const rows=b.rows.map(r=>{const it=wrap(r.items.map(y=>(y.item||'Món')+' ×'+(parseInt(y.qty)||0)+' '+fmt(ln(y))).join(', '),190,'14px '+F),nm=wrap(r.name,116,'bold 14px '+F),n=Math.max(it.length,nm.length);return {it,nm,h:n*20+14}});
  const hdr=118,th=34,foot=44,H=hdr+th+rows.reduce((s,r)=>s+r.h,0)+foot+(im?qh+70:30);
  cv.width=W*2;cv.height=H*2;x.scale(2,2);
- x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#0f766e';x.fillRect(0,0,W,hdr);
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#2b44d6';x.fillRect(0,0,W,hdr);
  x.fillStyle='#fff';x.font='bold 24px '+F;x.fillText(b.name,P,40);x.font='14px '+F;
  x.fillText(b.type+' · '+b.rows.length+' người · Phí/ship '+fmt(b.ship)+' · Giảm giá '+fmt(b.disc),P,64);x.fillText('Người tạo: '+own,P,86);x.fillText('Tạo lúc: '+new Date(b.date).toLocaleString('vi-VN'),P,106);
- let y=hdr;x.fillStyle='#e3f1ee';x.fillRect(0,y,W,th);x.fillStyle='#0f172a';x.font='bold 13px '+F;x.fillText('Người',P,y+22);x.fillText('Món',150,y+22);
+ let y=hdr;x.fillStyle='#e9edfd';x.fillRect(0,y,W,th);x.fillStyle='#0f172a';x.font='bold 13px '+F;x.fillText('Người',P,y+22);x.fillText('Món',150,y+22);
  x.textAlign='right';[[450,'Tiền món'],[540,'+ Phí'],[630,'− Giảm'],[W-P,'Phải trả']].forEach(([px,t])=>x.fillText(t,px,y+22));x.textAlign='left';y+=th;
- rows.forEach((r,i)=>{if(i%2){x.fillStyle='#f6faf9';x.fillRect(0,y,W,r.h)}
+ rows.forEach((r,i)=>{if(i%2){x.fillStyle='#f7f8fb';x.fillRect(0,y,W,r.h)}
   x.fillStyle='#0f172a';x.font='bold 14px '+F;r.nm.forEach((l,k)=>x.fillText(l,P,y+22+k*20));
   x.font='14px '+F;x.fillStyle='#475569';r.it.forEach((l,k)=>x.fillText(l,150,y+22+k*20));
   const q=c[_i(r,rows)];x.fillStyle='#0f172a';x.textAlign='right';[[450,q.sub],[540,q.sh],[630,q.ds]].forEach(([px,v])=>x.fillText(fmt(v),px,y+22));
-  x.font='bold 15px '+F;x.fillStyle=q.pay<0?'#dc2626':'#0f766e';x.fillText(fmt(q.pay),W-P,y+22);x.textAlign='left';
-  x.fillStyle='#d8e4e1';x.fillRect(0,y+r.h-1,W,1);y+=r.h});
- x.fillStyle='#0f766e';x.fillRect(0,y,W,foot);x.fillStyle='#fff';x.font='bold 16px '+F;x.fillText('TỔNG CỘNG',P,y+28);x.textAlign='right';x.fillText(fmt(total(b)),W-P,y+28);x.textAlign='left';y+=foot;
+  x.font='bold 15px '+F;x.fillStyle=q.pay<0?'#dc2626':'#2b44d6';x.fillText(fmt(q.pay),W-P,y+22);x.textAlign='left';
+  x.fillStyle='#dcdfe5';x.fillRect(0,y+r.h-1,W,1);y+=r.h});
+ x.fillStyle='#2b44d6';x.fillRect(0,y,W,foot);x.fillStyle='#fff';x.font='bold 16px '+F;x.fillText('TỔNG CỘNG',P,y+28);x.textAlign='right';x.fillText(fmt(total(b)),W-P,y+28);x.textAlign='left';y+=foot;
  const done=()=>{const u=cv.toDataURL('image/png'),o=document.createElement('div');o.className='ov';
-  o.innerHTML=`<img src="${u}" alt="Bill"><div class="sp" style="justify-content:center"><button id="ic">📋 Copy ảnh</button><button class="g" id="ix" style="background:var(--card)">Đóng</button></div><p style="color:#fff;text-align:center;font-size:13px">Hoặc nhấn giữ (điện thoại) / chuột phải (máy tính) vào ảnh để Copy hoặc Lưu ảnh.</p>`;
+  o.innerHTML=`<img src="${u}" alt="Bill"><div class="sp" style="justify-content:center"><button id="ic">Sao chép ảnh</button><button class="g" id="ix">Đóng</button></div><p style="color:#fff;text-align:center;font-size:13px">Hoặc nhấn giữ (điện thoại) / chuột phải (máy tính) vào ảnh để Copy hoặc Lưu ảnh.</p>`;
   document.body.appendChild(o);$('#ix').onclick=()=>o.remove();
-  $('#ic').onclick=()=>{cv.toBlob(bl=>{try{navigator.clipboard.write([new ClipboardItem({'image/png':bl})]).then(()=>$('#ic').textContent='✅ Đã copy ảnh',()=>$('#ic').textContent='Không copy được – nhấn giữ ảnh')}catch(e){$('#ic').textContent='Không copy được – nhấn giữ ảnh'}})}};
+  $('#ic').onclick=()=>{cv.toBlob(bl=>{try{navigator.clipboard.write([new ClipboardItem({'image/png':bl})]).then(()=>$('#ic').textContent='Đã sao chép ảnh',()=>$('#ic').textContent='Không copy được – nhấn giữ ảnh')}catch(e){$('#ic').textContent='Không copy được – nhấn giữ ảnh'}})}};
  if(im){x.fillStyle='#0f172a';x.font='bold 15px '+F;x.textAlign='center';x.fillText('Quét QR để thanh toán phần của bạn',W/2,y+30);x.drawImage(im,(W-qw)/2,y+42,qw,qh);x.textAlign='left'}done();
 }
 function _i(r,rows){return rows.indexOf(r)}
 
 /* ===== API & trạng thái ===== */
+const IC={scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',shield:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',plus:'M12 5v14M5 12h14',check:'M5 12.5l4.5 4.5L19 7.5',x:'M6 6l12 12M18 6L6 18',up:'M12 16V4M7 9l5-5 5 5M4 20h16',copy:'M9 9h10v11H9zM5 15V4h10',img:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',bk:'M15 6l-6 6 6 6',out:'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',al:'M12 8v5M12 16h.01M10.3 4l-8 14a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0z',trash:'M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',sub:'M6 4v8a2 2 0 0 0 2 2h11M15 10l4 4-4 4'};
+const ic=(n,z)=>`<svg class="i" viewBox="0 0 24 24"${z?` style="width:${z}px;height:${z}px"`:''}><path d="${IC[n]}"/></svg>`;
+const AVC=[['#dbe4ff','#1c3aa9'],['#d9f0e3','#12683f'],['#fde5d2','#8a4210'],['#eadcf7','#5b2a8c'],['#fbe3ec','#9b2250'],['#e3e8ee','#374556']];
+const av=(i,t)=>`<span class="av" style="background:${AVC[i%6][0]};color:${AVC[i%6][1]}">${t||i+1}</span>`;
+const logo=(z=26,inv)=>`<svg width="${z}" height="${z}" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="6" fill="${inv?'var(--on)':'var(--ac)'}"/><path d="M13 6v14" stroke="${inv?'var(--ac)':'var(--on)'}" stroke-width="2" stroke-dasharray="2.4 2"/><path d="M7.5 10.5h3M7.5 14h3M15.5 10.5h3M15.5 14h3" stroke="${inv?'var(--ac)':'var(--on)'}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const WM='<svg class="wm" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="24" height="24" rx="6"/><path d="M13 3v20" stroke-dasharray="2.4 2"/><path d="M6.5 9.5h4M6.5 13.5h4M15.5 9.5h4M15.5 13.5h4" stroke-linecap="round"/></svg>';
+const FT='<footer class="ft">Copyright by Vulh11111</footer>';
+const hd=(t,r='')=>`<div class="hd"><h1>${t}</h1>${r}</div>`;
+const stepsH=n=>`<div class="steps"><span class="${n==1?'on':''}"><i>1</i>Tải ảnh</span><span class="${n==2?'on':''}"><i>2</i>Kiểm tra và gán món</span><span><i>3</i>Hoàn tất</span></div>`;
+const rcpt=(title,sub,ps,fee,disc,tot,qr)=>`<div class="rc"><h3>${esc(title)}</h3><div class="c">${esc(sub)}</div><hr>${ps.map((p,i)=>`<div class="r2"><span>${i+1}. ${esc(p.n)}</span><b>${fmt(p.p)}</b></div><div class="m">${esc(p.it)}</div>`).join('')}<hr><div class="r2"><span>Phí giao hàng, dịch vụ</span><b>${fmt(fee)}</b></div><div class="r2"><span>Giảm giá (chia đều)</span><b>−${fmt(disc)}</b></div><hr><div class="r2 t"><span>Tổng</span><b>${fmt(tot)}</b></div>${qr?`<img class="rq" src="${qr}" alt="QR thanh toán"><div class="c">Quét mã để chuyển khoản</div>`:''}</div>`;
 const api=async(p,o={})=>{
  const r=await fetch('/api'+p,{method:o.method||'GET',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'chiabill'},body:o.body!==undefined?JSON.stringify(o.body):undefined});
  let d=null;try{d=await r.json()}catch(e){}
@@ -60,7 +70,7 @@ const api=async(p,o={})=>{
  return d};
 let me=null,tab='scan',draft=null,openId=null,detail=null,range=30,msg='',fu='',B=[],PPL=null;
 const isAdmin=()=>me&&me.role=='admin';
-const showErr=m=>{const v=$('#v');if(v)v.insertAdjacentHTML('afterbegin','<div class="card"><span class="bad">'+esc(m)+'</span></div>')};
+const showErr=m=>{const v=$('#v');if(v)v.insertAdjacentHTML('afterbegin','<div class="al er">'+esc(m)+'</div>')};
 const safe=fn=>async(...a)=>{try{await fn(...a)}catch(e){if(e.status==401){me=null;render()}else showErr(e.message)}};
 const openBill=safe(async id=>{detail=await api('/bills/'+id);openId=id;render()});
 const closeDetail=()=>{openId=null;detail=null;render()};
@@ -72,9 +82,9 @@ const goAu=(mode,msg='',ok=false)=>{AU.mode=mode;AU.msg=msg;AU.ok=ok;render()};
 const passOk=p=>p.length>=6&&p.length<=18;
 const mailOk=e=>e.length<=100&&/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function authView(){
- const m=AU.mode,box=t=>`<div class="card cardl"><h1>💰 ChiaBill</h1><h2 style="margin-top:6px">${t}</h2>`;
+ const m=AU.mode,box=t=>`<div class="au"><div class="l">${WM}<div class="bc">${logo(64,1)}<h2 class="bt">ChiaBill</h2><p>Chia tiền bill nhóm, rõ ràng đến từng đồng.</p><div class="bf"><span>${ic('scan')}Chụp bill, tự đọc món và giá</span><span>${ic('check')}Chia phí và giảm giá chính xác</span><span>${ic('img')}Xuất ảnh bill kèm QR gửi nhóm</span></div></div></div><div class="r"><div class="af"><div class="bm">${logo()}ChiaBill</div><h1>${t}</h1>`;
  const note=`<p class="${AU.ok?'ok':'bad'}" id="e">${esc(AU.msg)}</p>`;
- const fld=(id,l,t='text',ml=30,ac='off',v='')=>`<label>${l}</label><input id="${id}" type="${t}" maxlength="${ml}" autocomplete="${ac}" value="${esc(v)}"><br><br>`;
+ const fld=(id,l,t='text',ml=30,ac='off',v='')=>`<div class="fd"><label>${l}</label><input id="${id}" type="${t}" maxlength="${ml}" autocomplete="${ac}" value="${esc(v)}"></div>`;
  const lk=(id,t)=>`<button class="lk" id="${id}">${t}</button>`;
  const mu=t=>`<p class="mu" style="font-size:12px;margin-top:0">${t}</p>`;
  let h;
@@ -83,7 +93,7 @@ function authView(){
  else if(m=='f1')h=box('Quên mật khẩu')+mu('Nhập tên đăng nhập hoặc email đã đăng ký. Hệ thống sẽ gửi mã 6 ký tự về email.')+fld('ident','Tên đăng nhập hoặc email','text',100)+`${note}<button id="go">Gửi mã về email</button><div class="sp">${lk('bl','← Quay lại đăng nhập')}</div></div>`;
  else if(m=='f2')h=box('Nhập mã xác minh')+mu('Nhập mã 6 ký tự vừa gửi về email (hiệu lực 15 phút).')+(AUTHB.mailBox?AUTHB.mailBox():'')+fld('code','Mã xác minh','text',6,'one-time-code')+`${note}<button id="go">Xác minh</button><div class="sp">${lk('rs','Gửi lại mã')}${lk('bl','← Quay lại đăng nhập')}</div></div>`;
  else h=box('Đặt mật khẩu mới')+mu('Mã đúng rồi. Hãy đặt mật khẩu mới để tiếp tục.')+fld('p','Mật khẩu mới (6–18 ký tự)','password',18,'new-password')+fld('p2','Nhập lại mật khẩu mới','password',18,'new-password')+`${note}<button id="go">Đổi mật khẩu</button></div>`;
- $('#app').innerHTML=h;
+ $('#app').innerHTML=h+FT+'</div></div>';
  const V=id=>$('#'+id).value,er=t=>{const e=$('#e');e.className='bad';e.textContent=t};
  const run=fn=>async()=>{try{await fn()}catch(e){er(e.message)}};
  document.querySelectorAll('#app input').forEach(i=>i.onkeydown=e=>{if(e.key=='Enter'&&$('#go'))$('#go').click()});
@@ -103,9 +113,9 @@ function authView(){
 }
 function vProf(){
  const P=AUTHB.profile();
- $('#v').innerHTML=`<div class="card"><h2>👤 Hồ sơ</h2><p>Tên đăng nhập: <b>${esc(P.username)}</b> · Quyền: <b>${P.role=='admin'?'Admin':'User'}</b></p><p>Email xác thực: <b>${P.email?esc(P.email):'<span class="bad">chưa có – cần thêm để dùng chức năng quên mật khẩu</span>'}</b></p></div>
+ $('#v').innerHTML=`${hd('Hồ sơ')}<div class="card"><h2>Tài khoản</h2><p>Tên đăng nhập: <b>${esc(P.username)}</b></p><p>Quyền: <b>${P.role=='admin'?'Quản trị viên':'Thành viên'}</b></p><p>Email xác thực: <b>${P.email?esc(P.email):'<span class="bad">chưa có – cần thêm để dùng chức năng quên mật khẩu</span>'}</b></p></div>
  <div class="card"><h2>Đổi email xác thực</h2><div class="grid"><div><label>Email mới</label><input id="ne" type="email" maxlength="100" autocomplete="off"></div><div><label>Mật khẩu hiện tại (để xác nhận)</label><input id="ep" type="password" maxlength="72" autocomplete="current-password"></div></div><div class="err" id="e1"></div><button id="se">Lưu email</button></div>
- <div class="card"><h2>Đổi mật khẩu</h2><div class="grid"><div><label>Mật khẩu cũ</label><input id="op" type="password" maxlength="72" autocomplete="current-password"></div><div><label>Mật khẩu mới (6–18)</label><input id="np" type="password" maxlength="18" autocomplete="new-password"></div><div><label>Nhập lại mật khẩu mới</label><input id="np2" type="password" maxlength="18" autocomplete="new-password"></div></div><div class="err" id="e2"></div><button id="sp">Đổi mật khẩu</button><p class="mu" style="font-size:12px">Sau khi đổi, bạn sẽ được đưa về trang đăng nhập.</p></div>`;
+ <div class="card"><h2>Đổi mật khẩu</h2><div class="grid"><div><label>Mật khẩu cũ</label><input id="op" type="password" maxlength="72" autocomplete="current-password"></div><div><label>Mật khẩu mới (6–18)</label><input id="np" type="password" maxlength="18" autocomplete="new-password"></div><div><label>Nhập lại mật khẩu mới</label><input id="np2" type="password" maxlength="18" autocomplete="new-password"></div></div><div class="err" id="e2"></div><button id="sp">Đổi mật khẩu</button><p class="mu" style="font-size:12px">Sau khi đổi, bạn sẽ được đưa về trang đăng nhập.</p></div><div><button class="d out">${ic('out')}Đăng xuất</button></div>`;
  const say=(id,t,ok)=>{const e=$('#'+id);e.className='err '+(ok?'ok':'bad');e.textContent=t};
  $('#se').onclick=async()=>{const e=$('#ne').value.trim().toLowerCase();if(!mailOk(e))return say('e1','Email không hợp lệ');if(!$('#ep').value)return say('e1','Nhập mật khẩu hiện tại');
   try{await AUTHB.changeEmail(e,$('#ep').value);vProf();say('e1','Đã cập nhật email xác thực.',true)}catch(x){say('e1',x.message)}};
@@ -126,14 +136,17 @@ const AUTHB={
  afterPass:()=>{me=null;SC=null;draft=null;PPL=null;openId=null;detail=null;tab='new'}
 };
 
+const logout=safe(async()=>{await api('/logout',{method:'POST'});AU.mode='login';AU.msg='';me=null;draft=null;SC=null;PPL=null;openId=null;detail=null;tab='scan';render()});
 function render(){
  if(!me)return authView();
- $('#app').innerHTML=`<header><h1>💰 ChiaBill</h1><div class="sp"><span class="mu">${esc(me.username)}${isAdmin()?' (admin)':''}</span><button class="g s" id="out">Thoát</button></div></header>${me.email?'':'<div class="card"><span class="bad">⚠ Tài khoản chưa có email xác thực, sẽ không dùng được chức năng quên mật khẩu.</span> <button class="lk" id="ge">Cập nhật ngay</button></div>'}
- <div class="tabs">${[['scan','📷 Quét bill'],['new','✏️ Nhập tay'],['hist','🕘 Lịch sử'],['stat','📈 Thống kê'],['prof','👤 Hồ sơ']].concat(isAdmin()?[['all','🛡️ Admin']]:[]).map(([k,l])=>`<button data-t="${k}" class="${tab==k?'on':''}">${l}</button>`).join('')}</div><div id="v"></div>`;
- $('#out').onclick=safe(async()=>{await api('/logout',{method:'POST'});AU.mode='login';AU.msg='';me=null;draft=null;SC=null;PPL=null;openId=null;detail=null;tab='scan';render()});
+ const T=[['scan','scan','Quét bill'],['new','edit','Nhập tay'],['hist','list','Lịch sử'],['stat','chart','Thống kê'],['prof','user','Hồ sơ']].concat(isAdmin()?[['all','shield','Quản trị']]:[]);
+ const nb=(c,[k,i,l])=>`<button class="${c} ${tab==k?'on':''}" data-t="${k}">${ic(i)}<span>${l}</span></button>`;
+ const warn=me.email?'':`<div class="al wn">${ic('al')}<div>Tài khoản chưa có email xác thực nên không dùng được chức năng quên mật khẩu. <button class="lk" id="ge">Cập nhật ngay</button></div></div>`;
+ $('#app').innerHTML=`<div class="shell"><aside class="side"><div class="brand">${logo()}ChiaBill</div>${T.map(t=>nb('nv',t)).join('')}<div class="me">${av(0,esc((me.username[0]||'?').toUpperCase()))}<div>${esc(me.username)}<small>${isAdmin()?'Quản trị viên':'Thành viên'}</small></div><button class="g s out" title="Đăng xuất" aria-label="Đăng xuất">${ic('out')}</button></div></aside><div><div class="top">${logo()}<span class="sp1">ChiaBill</span><button class="g s out" aria-label="Đăng xuất">${ic('out')}</button></div><main class="main">${warn}<div id="v"></div>${FT}</main></div></div><nav class="tabbar" style="--tn:${T.length}">${T.map(t=>nb('',t)).join('')}</nav>`;
+ $('#app').onclick=e=>{if(e.target.closest('.out'))logout()};
  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;openId=null;detail=null;if(SC&&SC.editId)SC=null;if(draft&&draft.editId)draft=null;render()});
  {const g=$('#ge');if(g)g.onclick=()=>{tab='prof';render()}}
- Promise.resolve(({new:vNew,hist:vHist,stat:vStat,all:vAll,prof:vProf,scan:vScan})[tab]()).catch(e=>{if(e.status==401){me=null;render()}else $('#v').innerHTML='<div class="card"><span class="bad">'+esc(e.message)+'</span></div>'});
+ Promise.resolve(({new:vNew,hist:vHist,stat:vStat,all:vAll,prof:vProf,scan:vScan})[tab]()).catch(e=>{if(e.status==401){me=null;render()}else $('#v').innerHTML='<div class="al er">'+esc(e.message)+'</div>'});
 }
 
 /* ===== Quét bill bằng AI → gán món → chia ===== */
@@ -171,10 +184,10 @@ async function vScan(){
 }
 function scan1(){
  const S=SC,q=S.quota,left=q.unlimited?'không giới hạn':Math.max(0,q.limit-q.used)+'/'+q.limit;
- $('#v').innerHTML=`<div class="card"><h2>📷 Quét bill để chia</h2><p class="mu" style="margin-top:0">Chụp phần <b>tóm tắt đơn hàng</b> và phần <b>tổng tiền</b>, không cần chụp địa chỉ hay số điện thoại. Hôm nay còn <b>${left}</b> lượt quét.${q.enabled===false?' <span class="bad">Server chưa bật tính năng quét.</span>':''}</p>
- <div class="grid"><div><label>Loại đơn</label><select id="ty">${TYPES.map(t=>`<option ${t==S.type?'selected':''}>${t}</option>`).join('')}</select></div><div><label>Số người</label><input id="n" inputmode="numeric" maxlength="2" value="${S.n}"></div><div><label>Tên bill (tuỳ chọn)</label><input id="nm" maxlength="60" placeholder="VD: Cơm trưa" value="${esc(S.name)}"></div></div>
- <div style="margin:12px 0"><label>Ảnh bill (tối đa 4 ảnh, tính 1 lượt quét)</label><input type="file" id="fi" accept="image/*" multiple><div class="sp" style="margin-top:8px">${S.imgs.map((u,i)=>`<span style="position:relative"><img class="qr" style="width:72px" src="${u}" alt=""><button class="d s" data-r="${i}" style="position:absolute;top:2px;right:2px;min-height:22px;padding:0 6px">✕</button></span>`).join('')}</div></div>
- <div class="sp" style="margin:12px 0"><div><label>QR chuyển khoản của chủ bill</label><input type="file" id="f" accept="image/png,image/jpeg,image/webp"></div>${S.qr?`<img class="qr" style="width:72px" src="${S.qr}" alt="QR">`:'<span class="bad">Chưa có QR</span>'}</div>
+ $('#v').innerHTML=`${hd('Quét bill để chia')}${stepsH(1)}<div class="card"><p class="mu">Chụp phần tóm tắt đơn hàng và phần tổng tiền, không cần chụp địa chỉ hay số điện thoại. Hôm nay còn <b>${left}</b> lượt quét.${q.enabled===false?' <span class="bad">Server chưa bật tính năng quét.</span>':''}</p>
+ <div class="grid" style="margin-top:18px"><div><label>Loại đơn</label><select id="ty">${TYPES.map(t=>`<option ${t==S.type?'selected':''}>${t}</option>`).join('')}</select></div><div><label>Số người</label><input id="n" inputmode="numeric" maxlength="2" value="${S.n}"></div><div><label>Tên bill (không bắt buộc)</label><input id="nm" maxlength="60" placeholder="Ví dụ: Cơm trưa" value="${esc(S.name)}"></div></div>
+ <div style="margin-top:22px"><label>Ảnh bill (tối đa 4 ảnh, tính 1 lượt quét)</label><label class="drop" for="fi">${ic('up')}<b>Chọn ảnh chụp bill</b><span>Có thể chọn nhiều ảnh cùng lúc</span></label><input type="file" id="fi" accept="image/*" multiple hidden>${S.imgs.length?`<div class="thumbs">${S.imgs.map((u,i)=>`<span class="th"><img src="${u}" alt="Ảnh bill ${i+1}"><button class="g" data-r="${i}" aria-label="Bỏ ảnh">${ic('x',14)}</button></span>`).join('')}</div>`:''}</div>
+ <div class="qrrow">${S.qr?`<img class="qr" src="${S.qr}" alt="QR">`:`<div class="qr ph">${ic('scan')}</div>`}<div class="sp1"><b>QR chuyển khoản của chủ bill</b><span class="mu">${S.qr?'Dùng cho các bill tiếp theo.':'Chưa có QR, hãy tải lên.'}</span></div><label class="btn g s" for="f">${S.qr?'Đổi QR':'Tải QR'}</label><input type="file" id="f" hidden accept="image/png,image/jpeg,image/webp"></div>
  <div class="err" id="er">${esc(S.msg)}</div><button id="rd" ${S.busy?'disabled':''}>${S.busy?'Đang đọc bill…':'Đọc bill'}</button></div>`;
  const sy=()=>{S.type=$('#ty').value;S.name=cleanTxt($('#nm').value);S.n=parseInt($('#n').value)||0};
  $('#n').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,2)};
@@ -192,18 +205,19 @@ function scan1(){
 }
 function scan2(){
  const S=SC;
- $('#v').innerHTML=`<div class="card"><div class="item" style="border:0;padding:0 0 6px"><h2 style="margin:0">Kiểm tra & gán món</h2><button class="g s" id="bk2">${S.editId?'← Huỷ sửa':'← Làm lại'}</button></div>${S.editId?`<div class="grid" style="margin-bottom:10px"><div><label>Loại đơn</label><select id="et">${TYPES.map(t=>`<option ${t==S.type?'selected':''}>${t}</option>`).join('')}</select></div><div><label>Tên bill</label><input id="en" maxlength="60" value="${esc(S.name)}"></div><div><label>Đổi QR (tuỳ chọn)</label><input type="file" id="eq" accept="image/png,image/jpeg,image/webp"></div>${S.qr?`<div><label>QR hiện tại</label><img class="qr" style="width:64px" src="${S.qr}" alt="QR"></div>`:''}</div>`:''}<div id="ck"></div>
- <label>Tên người (${S.names.length})</label><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${S.names.map((x,i)=>`<input data-pn="${i}" maxlength="40" value="${esc(x)}">`).join('')}</div>
- <h2 style="margin-top:14px">Món đọc được</h2><div class="sl mu" style="font-size:11px"><span>Món</span><span>SL</span><span>Tiền dòng (đ)</span><span>Kèm</span><span></span></div><div id="its"></div><button class="g s" id="ai">＋ Thêm món</button>
- <div class="grid" style="margin-top:10px"><div><label>Tổng phí (ship, dịch vụ…)</label><input id="fe" inputmode="numeric" maxlength="11" value="${fin(S.fee)}"></div><div><label>Tổng giảm giá</label><input id="dc" inputmode="numeric" maxlength="11" value="${fin(S.disc)}"></div></div>
- <h2 style="margin-top:14px">Gán món cho người</h2><p class="mu" style="margin:0 0 6px;font-size:13px">Chạm tên để chọn/bỏ. Chọn nhiều người = chia đều món đó cho những người đó. Món thêm/topping (cơm thêm, ốp la…): bấm ↳ ở danh sách món để gắn vào món phía trên, tính cho cùng một người.</p><div id="un"></div>
- <h2 style="margin-top:14px">Kết quả</h2><div id="rs"></div><div class="err" id="er"></div><button id="sv2">${S.editId?'Lưu thay đổi':'Lưu & tạo ảnh bill'}</button></div>`;
- const paintIts=()=>{$('#its').innerHTML=S.items.map((x,k)=>`<div class="sl"><input data-k="${k}" data-f="name" value="${esc(x.name)}"><input data-k="${k}" data-f="qty" inputmode="numeric" maxlength="2" value="${x.qty}"><input data-k="${k}" data-f="total" inputmode="numeric" maxlength="11" value="${fin(x.total)}"><button class="chip ${x.att&&k>0?'on':''}" data-at="${k}" title="Món thêm/topping: gắn vào món phía trên" ${k?'':'disabled'}>↳</button><button class="g" data-dx="${k}" title="Xoá">🗑</button></div>`).join('')};
- const paintCk=()=>{const sum=S.items.reduce((a,x)=>a+x.total,0),t=sum+S.fee-S.disc;$('#ck').innerHTML=S.shown==null?`<p class="mu">Không thấy dòng “Tổng cộng” trong ảnh. Tổng tính được: <b>${fmt(t)}</b>, hãy tự đối chiếu với bill.</p>`:t===S.shown?`<p class="ok">✓ Khớp tổng bill: ${fmt(t)}</p>`:`<p class="bad">⚠ Tổng tính được ${fmt(t)} khác tổng trên ảnh ${fmt(S.shown)} (lệch ${fmt(t-S.shown)}). ${S.verified===false?'AI đã thử đọc lại nhưng vẫn lệch (hoặc model kiểm tra đã hết lượt hôm nay). ':''}Hãy đối chiếu với ảnh bill và sửa món, phí, giảm giá cho khớp.</p>`};
- const paintUn=()=>{$('#un').innerHTML=S.units.map((u,i)=>u.att?`<div class="item" style="padding:4px 0 4px 14px"><span class="mu">↳ ${esc(u.name)} · ${fmt(u.price)} (kèm món trên)</span></div>`:`<div class="item" style="flex-wrap:wrap"><div style="flex:1;min-width:150px"><b>${esc(u.name)}</b> <span class="mu">${fmt(u.price)}</span></div><div class="sp">${S.names.map((nm,p)=>`<button class="chip ${u.who.includes(p)?'on':''}" data-u="${i}" data-p="${p}">${esc(nm||('Người '+(p+1)))}</button>`).join('')}</div></div>`).join('')};
- const paintRs=()=>{const rows=buildRows();if(!rows.length){$('#rs').innerHTML='<p class="bad">Chưa gán món cho ai.</p>';return}
+ const eb=S.editId?`<div class="card"><div class="grid"><div><label>Loại đơn</label><select id="et">${TYPES.map(t=>`<option ${t==S.type?'selected':''}>${t}</option>`).join('')}</select></div><div><label>Tên bill</label><input id="en" maxlength="60" value="${esc(S.name)}"></div><div><label>Đổi QR (không bắt buộc)</label><input type="file" id="eq" accept="image/png,image/jpeg,image/webp"></div>${S.qr?`<div><label>QR hiện tại</label><img class="qr" src="${S.qr}" alt="QR"></div>`:''}</div></div>`:'';
+ $('#v').innerHTML=`${hd(S.editId?'Sửa bill':'Kiểm tra và gán món',`<button class="g s" id="bk2">${ic('bk')}${S.editId?'Huỷ sửa':'Làm lại'}</button>`)}${S.editId?'':stepsH(2)}${eb}<div id="ck"></div>
+ <div class="two"><div class="card"><h2>Tên người</h2><div class="names" style="margin-top:10px">${S.names.map((x,i)=>`<label class="pn">${av(i)}<input data-pn="${i}" maxlength="40" value="${esc(x)}" aria-label="Tên người ${i+1}"></label>`).join('')}</div>
+ <h2 class="h2s">Món đọc được</h2><div class="sl hdr"><span>Món</span><span>SL</span><span>Tiền dòng (đ)</span><span>Kèm</span><span></span></div><div id="its"></div><button class="g s" id="ai">${ic('plus')}Thêm món</button>
+ <div class="grid2"><div><label>Tổng phí (ship, dịch vụ…)</label><input id="fe" inputmode="numeric" maxlength="11" value="${fin(S.fee)}"></div><div><label>Tổng giảm giá</label><input id="dc" inputmode="numeric" maxlength="11" value="${fin(S.disc)}"></div></div>
+ <h2 class="h2s">Gán món cho người</h2><p class="mu small">Chạm số để chọn người ăn, chọn nhiều người thì món được chia đều. Món thêm hay topping (cơm thêm, ốp la…): bấm nút kèm ở danh sách món để tính cho cùng người với món phía trên.</p><div id="un"></div></div>
+ <div class="stk"><div id="rs"></div><div class="err" id="er"></div><button class="full" id="sv2">${S.editId?'Lưu thay đổi':'Lưu và tạo ảnh bill'}</button></div></div>`;
+ const paintIts=()=>{$('#its').innerHTML=S.items.map((x,k)=>`<div class="sl"><input data-k="${k}" data-f="name" value="${esc(x.name)}" aria-label="Tên món"><input data-k="${k}" data-f="qty" inputmode="numeric" maxlength="2" value="${x.qty}" aria-label="Số lượng"><input data-k="${k}" data-f="total" inputmode="numeric" maxlength="11" value="${fin(x.total)}" aria-label="Tiền dòng"><button class="chip ${x.att&&k>0?'on':''}" data-at="${k}" title="Món thêm hoặc topping: gắn vào món phía trên" aria-label="Gắn vào món phía trên" ${k?'':'disabled'}>${ic('sub',16)}</button><button class="g" data-dx="${k}" title="Xoá món" aria-label="Xoá món">${ic('trash',16)}</button></div>`).join('')};
+ const paintCk=()=>{const sum=S.items.reduce((a,x)=>a+x.total,0),t=sum+S.fee-S.disc;$('#ck').innerHTML=S.shown==null?`<div class="al">${ic('al')}<div>Không thấy dòng “Tổng cộng” trong ảnh. Tổng tính được <b>${fmt(t)}</b>, hãy tự đối chiếu với bill.</div></div>`:t===S.shown?`<div class="al ok">${ic('check')}<div><b>Khớp với bill.</b> Tổng ${fmt(t)} giống dòng “Tổng cộng” trên ảnh.</div></div>`:`<div class="al wn">${ic('al')}<div><b>Chưa khớp với bill.</b> Tính được ${fmt(t)}, ảnh ghi ${fmt(S.shown)} (lệch ${fmt(Math.abs(t-S.shown))}). ${S.verified===false?'AI đã thử đọc lại nhưng vẫn lệch, hoặc model kiểm tra đã hết lượt hôm nay. ':''}Hãy đối chiếu với ảnh bill rồi sửa món, phí hoặc giảm giá.</div></div>`};
+ const paintUn=()=>{$('#un').innerHTML=S.units.map((u,i)=>u.att?`<div class="it att"><span class="mu">${ic('sub',14)} ${esc(u.name)}, ${fmt(u.price)} (kèm món phía trên)</span></div>`:`<div class="it"><div class="l"><span>${esc(u.name)}</span><b class="amt">${fmt(u.price)}</b></div><div class="chs">${S.names.map((nm,p)=>`<button class="chip ${u.who.includes(p)?'on':''}" style="--c:${AVC[p%6][0]};--f:${AVC[p%6][1]}" data-u="${i}" data-p="${p}" title="${esc(nm)}" aria-label="${esc(nm||('Người '+(p+1)))}">${p+1}</button>`).join('')}</div></div>`).join('')};
+ const paintRs=()=>{const rows=buildRows();if(!rows.length){$('#rs').innerHTML='<div class="al er">Chưa gán món cho ai.</div>';return}
   const b={ship:S.fee,disc:S.disc,rows},c=calc(b),none=S.names.filter((_,p)=>!S.units.some(u=>u.who.includes(p)));
-  $('#rs').innerHTML=(none.length?`<p class="mu">Chưa gán món (bị bỏ qua): ${esc(none.join(', '))}</p>`:'')+`<div class="tw"><table><tbody>${rows.map((r,i)=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.items.map(x=>x.item+(x.qty>1?' ×'+x.qty:'')).join(', '))}</td><td class="r"><b class="${c[i].pay<0?'bad':''}">${fmt(c[i].pay)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2"><b>Tổng</b></td><td class="r"><b>${fmt(total(b))}</b></td></tr></tfoot></table></div><p class="mu" style="font-size:12px">Đã gồm phí ${fmt(S.fee)} và giảm giá ${fmt(S.disc)} chia đều cho ${rows.length} người.</p>`};
+  $('#rs').innerHTML=(none.length?`<div class="al">${ic('al')}<div>Chưa gán món (bị bỏ qua): ${esc(none.join(', '))}</div></div>`:'')+rcpt(S.name||('Đơn '+S.type.toLowerCase()),'Chia cho '+rows.length+' người',rows.map((r,i)=>({n:r.name,it:r.items.map(x=>x.item+(x.qty>1?' ×'+x.qty:'')).join(', '),p:c[i].pay})),S.fee,S.disc,total(b),null)};
  const refresh=()=>{syncWho();paintUn();paintRs();paintCk()};
  paintIts();refresh();
  $('#its').oninput=e=>{const t=e.target,k=+t.dataset.k,f=t.dataset.f;if(f=='name'){t.value=cleanTxt(t.value);S.items[k].name=t.value}else if(f=='qty'){t.value=t.value.replace(/\D/g,'').slice(0,2);S.items[k].qty=Math.max(1,parseInt(t.value)||1)}else{t.value=fin(t.value);S.items[k].total=money(t.value)}refresh()};
@@ -223,7 +237,7 @@ function scan2(){
   let b;try{if(S.editId){body.paid=body.rows.map(r=>!!(S.paidByName||{})[r.name]);b=await api('/bills/'+S.editId,{method:'PUT',body});tab='hist'}else b=await api('/bills',{method:'POST',body})}catch(x){if(x.status==401)throw x;return er(x.message)}
   SC=null;PPL=null;detail=b;openId=b.id;render()});
  $('#sv2').onclick=()=>{const t=S.items.reduce((a,x)=>a+x.total,0)+S.fee-S.disc;
-  if(S.shown!=null&&t!==S.shown)askC('⚠ Tổng chưa khớp bill','Tổng tính được '+fmt(t)+' khác tổng trên ảnh '+fmt(S.shown)+' (lệch '+fmt(Math.abs(t-S.shown))+'). Hãy sửa lại cho khớp, hoặc chọn “Vẫn lưu” nếu bạn đã tự kiểm tra.','Vẫn lưu',doSave);
+  if(S.shown!=null&&t!==S.shown)askC('Tổng chưa khớp bill','Tổng tính được '+fmt(t)+' khác tổng trên ảnh '+fmt(S.shown)+' (lệch '+fmt(Math.abs(t-S.shown))+'). Hãy sửa lại cho khớp, hoặc chọn “Vẫn lưu” nếu bạn đã tự kiểm tra.','Vẫn lưu',doSave);
   else doSave()};
 }
 
@@ -234,7 +248,7 @@ async function vNew(){
  const d=draft;
  if(d.step==1){
   v.innerHTML=`<div class="card"><h2>${d.editId?'Sửa bill':'Tạo bill mới'}</h2><div class="grid"><div><label>Loại đơn</label><select id="ty">${TYPES.map(t=>`<option ${t==d.type?'selected':''}>${t}</option>`).join('')}</select></div><div><label>Số người</label><input id="n" inputmode="numeric" maxlength="2" value="${d.n}"></div><div><label>Tên bill</label><input id="nm" maxlength="60" placeholder="VD: Cơm trưa" value="${esc(d.name)}"></div><div><label>Tổng phí/ship</label><input id="sh" inputmode="numeric" maxlength="11" placeholder="0" value="${esc(d.ship)}"></div><div><label>Tổng giảm giá</label><input id="ds" inputmode="numeric" maxlength="11" placeholder="0" value="${esc(d.disc)}"></div></div>
-  <div class="sp" style="margin:12px 0"><div><label>QR chuyển khoản (lưu cho các bill sau)</label><input type="file" id="f" accept="image/png,image/jpeg,image/webp"></div>${d.qr?`<img class="qr" style="width:80px" src="${d.qr}" alt="QR">`:''}</div><div class="err" id="er"></div><button id="ok">OK – tạo bảng nhập</button></div>`;
+  <div class="sp" style="margin:12px 0"><div><label>QR chuyển khoản (lưu cho các bill sau)</label><input type="file" id="f" accept="image/png,image/jpeg,image/webp"></div>${d.qr?`<img class="qr" style="width:80px" src="${d.qr}" alt="QR">`:''}</div><div class="err" id="er"></div><button id="ok">Tiếp tục</button></div>`;
   const sy=()=>{d.type=$('#ty').value;d.name=cleanTxt($('#nm').value);d.n=parseInt($('#n').value)||0;d.ship=fin($('#sh').value);d.disc=fin($('#ds').value)};
   $('#n').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,2)};
   ['#sh','#ds'].forEach(s=>$(s).oninput=e=>{e.target.value=fin(e.target.value)});
@@ -242,11 +256,11 @@ async function vNew(){
   $('#f').onchange=e=>{const f=e.target.files[0];if(!f)return;sy();readImg(f,safe(async u=>{await api('/me/qr',{method:'PUT',body:{qr:u}});me.qr=u;d.qr=u;render()}))};
   $('#ok').onclick=()=>{sy();if(d.n<1||d.n>50){$('#er').textContent='Số người phải là số nguyên từ 1 đến 50';return}const mk=()=>({name:'',items:[{item:'',qty:'1',price:''}]});if(!d.rows)d.rows=Array.from({length:d.n},mk);else{while(d.rows.length>d.n){d.rows.pop();if(d.paid)d.paid.pop()}while(d.rows.length<d.n)d.rows.push(mk())}d.step=2;render()};return}
  const dt=d.date?new Date(d.date):new Date(),ship=money(d.ship),dis=money(d.disc);
- v.innerHTML=`<div class="card"><div class="item" style="border:0;padding:0 0 8px"><h2 style="margin:0">${d.editId?'Sửa · ':''}Đơn ${esc(d.type)}${d.name?' · '+esc(d.name):''} · ${dt.toLocaleDateString('vi-VN')} ${dt.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</h2><button class="g s" id="b1">← Sửa chung</button></div>
+ v.innerHTML=`<div class="card"><div class="item" style="border:0;padding:0 0 8px"><h2 style="margin:0">${d.editId?'Sửa · ':''}Đơn ${esc(d.type)}${d.name?' · '+esc(d.name):''} · ${dt.toLocaleDateString('vi-VN')} ${dt.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</h2><button class="g s" id="b1">${ic('bk')}Sửa chung</button></div>
  <div class="ln h"><span>#</span><span>Tên</span><span>Món</span><span>SL</span><span>Đơn giá (đ)</span><span></span></div>
- ${d.rows.map((r,i)=>r.items.map((x,j)=>`<div class="ln"><span class="mu n">${j?'':i+1}</span>${j?'<span class="e"></span>':`<input class="nm" list="ppl" data-i="${i}" data-f="name" placeholder="Tên người" value="${esc(r.name)}">`}<input data-i="${i}" data-j="${j}" data-f="item" placeholder="Món" value="${esc(x.item)}"><input data-i="${i}" data-j="${j}" data-f="qty" inputmode="numeric" maxlength="2" placeholder="SL" value="${esc(x.qty)}"><input data-i="${i}" data-j="${j}" data-f="price" inputmode="numeric" maxlength="11" placeholder="Đơn giá" value="${esc(fin(x.price))}"><span class="ac"><button class="g" data-a="${i}" title="Thêm món">＋</button><button class="g" data-x="${i},${j}" title="Xoá">🗑</button></span></div>`).join('')).join('')}
+ ${d.rows.map((r,i)=>r.items.map((x,j)=>`<div class="ln"><span class="mu n">${j?'':i+1}</span>${j?'<span class="e"></span>':`<input class="nm" list="ppl" data-i="${i}" data-f="name" placeholder="Tên người" value="${esc(r.name)}">`}<input data-i="${i}" data-j="${j}" data-f="item" placeholder="Món" value="${esc(x.item)}"><input data-i="${i}" data-j="${j}" data-f="qty" inputmode="numeric" maxlength="2" placeholder="SL" value="${esc(x.qty)}"><input data-i="${i}" data-j="${j}" data-f="price" inputmode="numeric" maxlength="11" placeholder="Đơn giá" value="${esc(fin(x.price))}"><span class="ac"><button class="g" data-a="${i}" title="Thêm món" aria-label="Thêm món">${ic('plus',16)}</button><button class="g" data-x="${i},${j}" title="Xoá" aria-label="Xoá">${ic('trash',16)}</button></span></div>`).join('')).join('')}
  <datalist id="ppl">${PPL.map(p=>`<option>${esc(p)}</option>`).join('')}</datalist>
- <button class="g s" id="ap">＋ Thêm người</button>
+ <button class="g s" id="ap">${ic('plus')}Thêm người</button>
  <div class="sum" id="tt"></div><div class="err" id="er"></div>
  <div class="sp"><button id="sv">${d.editId?'Lưu thay đổi':'Tính tiền & lưu'}</button><button class="g" id="cx">Huỷ</button></div></div>`;
  const upd=()=>{const n=d.rows.length,c=calc({ship,disc:dis,rows:d.rows}),s=c.reduce((a,x)=>a+x.sub,0);$('#tt').innerHTML=`Tiền món <b>${fmt(s)}</b> + Phí/ship <b>${fmt(ship)}</b> − Giảm <b>${fmt(dis)}</b> = <b>${fmt(s+ship-dis)}</b><br><span class="mu">Mỗi người (${n}): ship ≈ +${fmt(ship/n)} · giảm ≈ −${fmt(dis/n)}</span>`};upd();
@@ -266,19 +280,17 @@ async function vNew(){
 
 function vDetail(){
  const b=detail;if(!b){openId=null;return render()}
- const c=calc(b),qr=b.qr,pd=b.paid.filter(Boolean).length,got=c.reduce((s,x,i)=>s+(b.paid[i]?x.pay:0),0),n=b.rows.length;
- $('#v').innerHTML=`<div class="card"><div class="sp noprint"><button class="g s" id="bk">← Quay lại</button><button class="s" id="pr">🖼️ Xuất ảnh bill</button><button class="g s" id="cp">📋 Copy tin nhắn</button></div>
- <h2 style="margin-top:10px">${esc(b.name)}${b.by!=me.username?` <span class="pill">của ${esc(b.by)}</span>`:''}</h2><p class="mu">${esc(b.type)} · Người tạo: <b>${esc(b.by)}</b> · Tạo lúc: ${new Date(b.date).toLocaleString('vi-VN')}${b.edited?' · Sửa lúc: '+new Date(b.edited).toLocaleString('vi-VN'):''}<br>Phí/ship ${fmt(b.ship)} · Giảm giá ${fmt(b.disc)} · ${n} người${b.closed?' · <b>🔒 Đã hoàn tất '+new Date(b.closedAt).toLocaleString('vi-VN')+'</b>':''}</p>
- <div class="tw"><table><thead><tr><th>Người</th><th>Món</th><th class="r">Tiền món</th><th class="r">+ Phí</th><th class="r">− Giảm</th><th class="r">Phải trả</th><th>Đã trả</th></tr></thead><tbody>
- ${b.rows.map((r,i)=>`<tr class="${b.paid[i]?'done':''}"><td><b>${esc(r.name)}</b></td><td>${r.items.map(x=>esc(x.item)+' <span class="mu">×'+(parseInt(x.qty)||0)+' · '+fmt(ln(x))+'</span>').join('<br>')}</td><td class="r">${fmt(c[i].sub)}</td><td class="r">${fmt(c[i].sh)}</td><td class="r">${fmt(c[i].ds)}</td><td class="r"><b class="${c[i].pay<0?'bad':''}">${fmt(c[i].pay)}</b></td><td><input type="checkbox" data-p="${i}" ${b.paid[i]?'checked':''} ${b.closed?'disabled':''}></td></tr>`).join('')}
- </tbody><tfoot><tr><td colspan="2"><b>Tổng</b></td><td class="r">${fmt(c.reduce((s,x)=>s+x.sub,0))}</td><td class="r">${fmt(b.ship)}</td><td class="r">${fmt(b.disc)}</td><td class="r"><b>${fmt(total(b))}</b></td><td></td></tr></tfoot></table></div>
- <p class="${pd==n?'ok':'bad'}">Đã thu ${fmt(got)} / ${fmt(total(b))} · ${pd}/${n} người</p><div class="err" id="er"></div>
- ${(()=>{const ev=split(b.disc,n);return c.some((x,i)=>x.ds!==ev[i])?'<p class="mu">ℹ Có người được giảm hết tiền món (trả 0đ), phần giảm dư đã chia lại cho những người còn lại.</p>':''})()}
- ${qr?`<h2>Quét QR để thanh toán</h2><img class="qr" src="${qr}" alt="QR">`:'<p class="mu">Bill chưa có QR.</p>'}
- <p class="mu" style="font-size:12px">Bấm “Xuất ảnh bill” để tạo ảnh chi tiết (kèm QR), copy gửi vào nhóm chat.</p></div>`;
+ const c=calc(b),qr=b.qr,pd=b.paid.filter(Boolean).length,got=c.reduce((s,x,i)=>s+(b.paid[i]?x.pay:0),0),n=b.rows.length,T=total(b),ev=split(b.disc,n);
+ const its=r=>r.items.map(x=>x.item+((parseInt(x.qty)||0)>1?' ×'+x.qty:'')).join(', '),dt=t=>new Date(t).toLocaleString('vi-VN');
+ $('#v').innerHTML=`<div class="bkr"><button class="g s" id="bk">${ic('bk')}Quay lại</button></div>${hd(esc(b.name)+(b.by!=me.username?` <span class="pill">của ${esc(b.by)}</span>`:''),`<div class="sp"><button class="g s" id="pr">${ic('img')}Xuất ảnh bill</button><button class="g s" id="cp">${ic('copy')}Sao chép tin nhắn</button></div>`)}
+ <p class="mu meta">${esc(b.type)}, tạo bởi ${esc(b.by)} lúc ${dt(b.date)}${b.edited?', sửa lúc '+dt(b.edited):''}.${b.closed?' Đã hoàn tất lúc '+dt(b.closedAt)+', không thể sửa hoặc xoá.':''}</p>
+ <div class="two"><div class="card np"><div class="prog"><b>${fmt(got)}</b><span class="mu">đã thu trên ${fmt(T)}, ${pd}/${n} người</span><div class="pr"><i style="width:${T?got/T*100:0}%"></i></div></div>
+ ${b.rows.map((r,i)=>`<label class="pd">${av(i)}<div class="sp1"><b>${esc(r.name)}</b><span class="mu">${esc(its(r))}</span></div><b class="amt">${fmt(c[i].pay)}</b><input type="checkbox" data-p="${i}" ${b.paid[i]?'checked':''} ${b.closed?'disabled':''} aria-label="Đã trả"></label>`).join('')}
+ <div class="err" id="er" style="padding:0 18px"></div>${c.some((x,i)=>x.ds!==ev[i])?'<p class="mu small" style="padding:0 18px 14px">Có người được giảm hết tiền món (trả 0đ), phần giảm dư đã chia lại cho những người còn lại.</p>':''}</div>
+ <div class="stk">${rcpt(b.name,dt(b.date)+', '+b.by,b.rows.map((r,i)=>({n:r.name,it:its(r),p:c[i].pay})),b.ship,b.disc,T,qr)}</div></div>`;
  $('#bk').onclick=closeDetail;
  $('#pr').onclick=()=>billImg(b,c,qr,b.by);
- $('#cp').onclick=()=>{const t=b.name+' ('+b.type+')\n'+b.rows.map((r,i)=>r.name+': '+fmt(c[i].pay)).join('\n')+'\nTổng: '+fmt(total(b));try{navigator.clipboard.writeText(t).then(()=>$('#cp').textContent='✅ Đã copy',()=>$('#cp').textContent='Không copy được')}catch(e){$('#cp').textContent='Không copy được'}};
+ $('#cp').onclick=()=>{const t=b.name+' ('+b.type+')\n'+b.rows.map((r,i)=>r.name+': '+fmt(c[i].pay)).join('\n')+'\nTổng: '+fmt(total(b));try{navigator.clipboard.writeText(t).then(()=>$('#cp').textContent='Đã sao chép',()=>$('#cp').textContent='Không sao chép được')}catch(e){$('#cp').textContent='Không sao chép được'}};
  document.querySelectorAll('[data-p]').forEach(k=>k.onchange=async()=>{try{await api('/bills/'+b.id+'/paid',{method:'PUT',body:{index:+k.dataset.p,value:k.checked}});b.paid[+k.dataset.p]=k.checked;vDetail()}catch(e){k.checked=!k.checked;if(e.status==401){me=null;render()}else $('#er').textContent=e.message}});
 }
 
@@ -286,12 +298,12 @@ async function vHist(){
  if(openId&&detail)return vDetail();
  $('#v').innerHTML='<p class="mu">Đang tải…</p>';
  B=await api('/bills');
- $('#v').innerHTML=`<div class="card"><h2>Lịch sử chia bill</h2>${B.length?B.map(b=>{const p=b.paid.filter(Boolean).length;return `<div class="item" style="flex-wrap:wrap"><div style="flex:1;cursor:pointer" data-o="${b.id}"><b>${esc(b.name)}</b> <span class="pill">${esc(b.type)}</span> <span class="pill">${b.isScan?'📷 Quét':'✏️ Nhập tay'}</span>${b.closed?' <span class="pill">🔒 Đã hoàn tất</span>':''}<br><span class="mu">${new Date(b.date).toLocaleString('vi-VN')} · ${b.rows.length} người</span></div><div class="r"><b>${fmt(total(b))}</b><br><span class="${p==b.rows.length?'ok':'bad'}">${p}/${b.rows.length} đã trả</span></div><div class="sp" style="width:100%">${b.closed?'<span class="mu">Bill đã khóa: không sửa/xoá được.</span>':`<button class="g s" data-e="${b.id}">✏️ Sửa</button><button class="s" data-c="${b.id}">✔ Hoàn tất</button><button class="d s" data-x="${b.id}">🗑 Xoá</button>`}</div></div>`}).join(''):'<p class="mu">Chưa có bill nào.</p>'}</div>`;
+ $('#v').innerHTML=`${hd('Lịch sử')}${B.length?`<div class="card np">${B.map(b=>{const p=b.paid.filter(Boolean).length,n=b.rows.length;return `<div class="lr"><div class="mn1" data-o="${b.id}"><div class="nm">${esc(b.name)}</div><div class="mu s2">${esc(b.type)}, ${new Date(b.date).toLocaleString('vi-VN')}, ${n} người <span class="pill">${b.isScan?'Quét ảnh':'Nhập tay'}</span></div></div><div class="st" data-o="${b.id}"><div class="mu s2" style="margin-bottom:5px">${p}/${n} đã trả</div><div class="pr"><i style="width:${p/n*100}%"></i></div></div><div class="am" data-o="${b.id}">${fmt(total(b))}</div>${b.closed?`<span class="tg ok">${ic('lock',12)}Hoàn tất</span>`:'<span class="tg">Đang thu</span>'}<div class="acts">${b.closed?'':`<button class="g s" data-e="${b.id}">${ic('edit',15)}Sửa</button><button class="g s" data-c="${b.id}">${ic('check',15)}Hoàn tất</button><button class="d s" data-x="${b.id}">${ic('trash',15)}Xoá</button>`}</div></div>`}).join('')}</div>`:`<div class="card" style="text-align:center;padding:48px 20px"><h2>Chưa có bill nào</h2><p class="mu" style="margin-top:6px">Chụp bill giao đồ ăn ở mục Quét bill để chia tiền trong vài giây.</p></div>`}`;
  document.querySelectorAll('[data-o]').forEach(e=>e.onclick=()=>openBill(e.dataset.o));
  document.querySelectorAll('[data-x]').forEach(e=>e.onclick=()=>askC('Xoá bill này?','Bill sẽ bị xoá vĩnh viễn và không thể khôi phục.','Xoá',safe(async()=>{await api('/bills/'+e.dataset.x,{method:'DELETE'});PPL=null;vHist()})));
  document.querySelectorAll('[data-e]').forEach(e=>e.onclick=safe(async()=>{const b=await api('/bills/'+e.dataset.e);if(b.closed)return vHist();if(b.scan){startScanEdit(b);return}draft={step:1,editId:b.id,date:b.date,type:b.type,name:b.name,n:b.rows.length,ship:fin(b.ship),disc:fin(b.disc),qr:b.qr||'',paid:b.paid.slice(),rows:b.rows.map(r=>({name:r.name,items:r.items.map(x=>({item:x.item,qty:String(x.qty),price:fin(x.price)}))}))};tab='new';openId=null;detail=null;render()}));
  document.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{const b=B.find(z=>z.id==e.dataset.c),c=calc(b),n=b.rows.length,pd=b.paid.filter(Boolean).length,left=c.reduce((s,x,i)=>s+(b.paid[i]?0:x.pay),0);
-  askC(pd==n?'Hoàn tất bill?':'⚠️ Bill chưa thu đủ tiền!',(pd==n?'Tất cả '+n+' người đã thanh toán. ':'Còn '+(n-pd)+'/'+n+' người chưa thanh toán (thiếu '+fmt(left)+'). ')+'Sau khi hoàn tất, bill bị khóa: KHÔNG được sửa, xoá hay đổi trạng thái thanh toán nữa. Bạn muốn tiếp tục?','Hoàn tất',safe(async()=>{await api('/bills/'+b.id+'/close',{method:'POST'});vHist()}))});
+  askC(pd==n?'Hoàn tất bill?':'Bill chưa thu đủ tiền',(pd==n?'Tất cả '+n+' người đã thanh toán. ':'Còn '+(n-pd)+'/'+n+' người chưa thanh toán (thiếu '+fmt(left)+'). ')+'Sau khi hoàn tất, bill bị khóa: KHÔNG được sửa, xoá hay đổi trạng thái thanh toán nữa. Bạn muốn tiếp tục?','Hoàn tất',safe(async()=>{await api('/bills/'+b.id+'/close',{method:'POST'});vHist()}))});
 }
 
 async function vStat(){
@@ -300,9 +312,7 @@ async function vStat(){
  const lim=range?Date.now()-range*864e5:0,all=B.filter(b=>new Date(b.date)>=lim),by={};let sum=0,unpaid=0;
  all.forEach(b=>{const t=total(b),c=calc(b);sum+=t;(by[b.type]=by[b.type]||{c:0,s:0}).c++;by[b.type].s+=t;c.forEach((x,i)=>{if(!b.paid[i])unpaid+=x.pay})});
  const mx=Math.max(1,...Object.values(by).map(x=>x.s));
- $('#v').innerHTML=`<div class="card"><h2>Thống kê</h2><label>Khoảng thời gian</label><select id="rg" style="max-width:220px">${[[7,'7 ngày'],[30,'30 ngày gần đây'],[90,'90 ngày'],[0,'Tất cả']].map(([v,l])=>`<option value="${v}" ${v==range?'selected':''}>${l}</option>`).join('')}</select><br><br>
- <div class="grid"><div class="card"><div class="mu">Số bill</div><h1>${all.length}</h1></div><div class="card"><div class="mu">Tổng tiền đã chia</div><h1>${fmt(sum)}</h1></div><div class="card"><div class="mu">Chưa thu</div><h1 class="bad">${fmt(unpaid)}</h1></div></div>
- <h2>Theo loại đơn</h2>${Object.entries(by).sort((a,b)=>b[1].s-a[1].s).map(([k,x])=>`<div style="margin-bottom:10px"><div class="item" style="border:0;padding:0"><span>${esc(k)} · ${x.c} bill</span><b>${fmt(x.s)}</b></div><div class="bar" style="width:${x.s/mx*100}%"></div></div>`).join('')||'<p class="mu">Chưa có dữ liệu.</p>'}</div>`;
+ $('#v').innerHTML=`${hd('Thống kê',`<select id="rg" class="auto">${[[7,'7 ngày'],[30,'30 ngày gần đây'],[90,'90 ngày'],[0,'Tất cả']].map(([v,l])=>`<option value="${v}" ${v==range?'selected':''}>${l}</option>`).join('')}</select>`)}<div class="card"><div class="kp"><div><b>${all.length}</b><span>Bill đã chia</span></div><div><b>${fmt(sum)}</b><span>Tổng tiền</span></div><div><b class="bad">${fmt(unpaid)}</b><span>Chưa thu</span></div></div><h2 style="margin-bottom:6px">Theo loại đơn</h2>${Object.entries(by).sort((a,b)=>b[1].s-a[1].s).map(([k,x])=>`<div class="bl"><span>${esc(k)}, ${x.c} bill</span><div><div class="bar" style="width:${x.s/mx*100}%"></div></div><em>${fmt(x.s)}</em></div>`).join('')||'<p class="mu">Chưa có dữ liệu.</p>'}</div>`;
  $('#rg').onchange=e=>{range=+e.target.value;vStat()};
 }
 
@@ -312,7 +322,7 @@ async function vAll(){
  $('#v').innerHTML='<p class="mu">Đang tải…</p>';
  B=await api('/bills?scope=all');
  const us=[...new Set(B.map(b=>b.by))].sort(),rows=B.filter(b=>!fu||b.by==fu),sum=rows.reduce((s,b)=>s+total(b),0);
- $('#v').innerHTML=`<div class="card"><h2>🛡️ Tất cả bill (admin)</h2><div class="grid"><div><label>Người tạo</label><select id="fu"><option value="">Tất cả</option>${us.map(u=>`<option ${u==fu?'selected':''}>${esc(u)}</option>`).join('')}</select></div><div><label>Tổng</label><b>${rows.length} bill · ${fmt(sum)}</b></div></div><br>${rows.map(b=>{const p=b.paid.filter(Boolean).length;return `<div class="item" style="cursor:pointer" data-o="${b.id}"><div><b>${esc(b.name)}</b> <span class="pill">${esc(b.type)}</span> <span class="pill">👤 ${esc(b.by)}</span>${b.closed?' <span class="pill">🔒</span>':''}<br><span class="mu">${new Date(b.date).toLocaleString('vi-VN')} · ${b.rows.length} người</span></div><div class="r"><b>${fmt(total(b))}</b><br><span class="${p==b.rows.length?'ok':'bad'}">${p}/${b.rows.length} đã trả</span></div></div>`}).join('')||'<p class="mu">Chưa có bill.</p>'}</div>`;
+ $('#v').innerHTML=`${hd('Quản trị: tất cả bill',`<select id="fu" class="auto"><option value="">Tất cả người tạo</option>${us.map(u=>`<option ${u==fu?'selected':''}>${esc(u)}</option>`).join('')}</select>`)}<p class="mu meta">${rows.length} bill, tổng ${fmt(sum)}</p>${rows.length?`<div class="card np">${rows.map(b=>{const p=b.paid.filter(Boolean).length,n=b.rows.length;return `<div class="lr" data-o="${b.id}" style="cursor:pointer"><div class="mn1"><div class="nm">${esc(b.name)}</div><div class="mu s2">${esc(b.type)}, ${new Date(b.date).toLocaleString('vi-VN')}, tạo bởi ${esc(b.by)}</div></div><div class="st"><div class="mu s2" style="margin-bottom:5px">${p}/${n} đã trả</div><div class="pr"><i style="width:${p/n*100}%"></i></div></div><div class="am">${fmt(total(b))}</div>${b.closed?`<span class="tg ok">${ic('lock',12)}Hoàn tất</span>`:'<span class="tg">Đang thu</span>'}</div>`}).join('')}</div>`:'<div class="card"><p class="mu">Chưa có bill.</p></div>'}`;
  $('#fu').onchange=e=>{fu=e.target.value;vAll()};
  document.querySelectorAll('[data-o]').forEach(e=>e.onclick=()=>openBill(e.dataset.o));
 }
